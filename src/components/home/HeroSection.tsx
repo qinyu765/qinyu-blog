@@ -174,7 +174,7 @@ export function HeroSection({ latestPost }: { latestPost: BlogPost }) {
         </button>
       </div>
       {opening && <div key={replay} className="tide-intro" data-ready={active === loaded && active !== null} aria-hidden="true">
-        <div><em>Between Seconds</em><span>写在两秒之间</span></div>
+        <div><em lang="en">JUST WAIT</em><span>只需等待</span></div>
         <svg viewBox="0 0 1000 120" preserveAspectRatio="none">
           <path fill="#91e9ff" d="M0 0H1000V40Q832 12 590 82T0 62Z" />
           <path fill="#18bcf1" d="M0 0H1000V66Q803 108 520 55T0 97Z" />

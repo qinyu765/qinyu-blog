@@ -397,16 +397,6 @@ a.record-cover:is(:hover,:focus-visible) { background:#132449; border-top-color:
 .tide-profile .profile-copy p+p { margin-top:12px; }
 .tide-identity { display:grid; grid-template-columns:148px 1fr; gap:42px; align-items:center; }
 .tide-identity img { width:100%; aspect-ratio:1; object-fit:cover; border:5px solid white; transform:rotate(-5deg); box-shadow:8px 9px 0 var(--sea); }
-.tide-skills { margin-top:50px; display:grid; grid-template-columns:repeat(2,1fr); gap:0 38px; }
-.tide-skills details { border-top:1px solid #6784b465; }
-.tide-skills summary { cursor:pointer; padding:18px 4px; font-size:17px; font-weight:bold; display:flex; gap:12px; align-items:center; }
-.tide-skills summary::after { content:'+'; font-size:22px; color:var(--foam); }
-.tide-skills summary::-webkit-details-marker { display:none; }
-.tide-skills details[open] summary::after { content:'−'; }
-.tide-skills summary:hover { color:var(--foam); }
-.tide-skills summary i { margin-left:auto; height:6px; background:#1a306c; width:23%; transform:skewX(-25deg); }
-.tide-skills summary i span { display:block; height:100%; background:var(--foam); }
-.tide-skills p { padding:0 4px 24px; line-height:1.9; color:#c1ddff; }
 .tide-favorites { padding-top:55px; }
 .tide-favorites h3 { margin:42px 0 24px; font:400 27px/1 var(--poster); transform:skewX(-8deg); letter-spacing:.02em; color:var(--foam); }
 .tide-gallery { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(185px,100%),1fr)); gap:30px; }
@@ -431,8 +421,6 @@ a.record-cover:is(:hover,:focus-visible) { background:#132449; border-top-color:
   .midnight-moon { right:-70%; top:-25%; }
   .tide-identity { grid-template-columns:1fr; gap:26px; }
   .tide-identity img { width:105px; }
-  .tide-skills { grid-template-columns:1fr; }
-  .tide-skills summary { font-size:15px; }
   .tide-gallery { grid-template-columns:repeat(2,1fr); gap:22px; }
 }
 

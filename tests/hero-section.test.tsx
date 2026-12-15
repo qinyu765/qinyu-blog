@@ -20,5 +20,10 @@ test('首屏菜单和最新文章在静态 HTML 中可以直接访问', () => {
   }
   assert.match(markup, /aria-label="暂停动画"/);
   assert.match(markup, /aria-label="重播开场"/);
+  assert.match(markup, /aria-label="首页场景"/);
+  assert.match(markup, /data-hero-scene="loading"/);
+  assert.doesNotMatch(markup, /\/images\/hero-scenes\/|<iframe|youtube/);
+  assert.match(markup, /class="tide-surface"/);
+  assert.doesNotMatch(markup, /after-hours\.webp|below-the-surface\.webp|<iframe/);
   assert.doesNotMatch(markup, /blur-lg|bg-p3cyan\/30/);
 });

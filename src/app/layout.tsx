@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import './reload.css';
+import './hero-scenes.css';
 import { HomeEntryProvider } from '@/components/providers/HomeEntryProvider';
 import { BackgroundEffect } from '@/components/ui/BackgroundEffect';
 import { websiteJsonLd, personJsonLd } from '@/lib/structured-data';

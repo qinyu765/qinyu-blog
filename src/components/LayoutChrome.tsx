@@ -1,158 +1,102 @@
 'use client';
 
-import { useEffect, useState, type MouseEvent } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
-import { usePathname, useSearchParams } from 'next/navigation';
-import { Search } from 'lucide-react';
-import { SkewButton } from '@/components/ui/SkewButton';
-import { HamburgerMenu, HamburgerButton } from '@/components/ui/HamburgerMenu';
+import { usePathname } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
+import { Menu, Search, X, ArrowUpRight } from 'lucide-react';
 import { useHomeEntry } from '@/components/providers/HomeEntryProvider';
 import { getHomeNavigationIntent } from '@/lib/home-entry';
 
-const NAV_ITEMS = [
-  { label: 'HOME', path: '/' },
-  { label: 'BLOG', path: '/blog' },
-  { label: 'ABOUT', path: '/#about' },
-  { label: 'FAVORITES', path: '/#favorites' },
-];
+const pages = [
+  ['/', 'HOME', '主页'],
+  ['/blog', 'ARTICLES', '文章'],
+  ['/topics', 'TOPICS', '专题'],
+  ['/#about', 'ABOUT', '关于我'],
+  ['/#favorites', 'FAVORITES', '收藏'],
+] as const;
 
-export const LayoutChrome = () => {
+function Calendar() {
+  const [today, setToday] = useState<Date | null>(null);
+  useEffect(() => {
+    const update = () => setToday(new Date());
+    update();
+    const id = window.setInterval(update, 60_000);
+    return () => window.clearInterval(id);
+  }, []);
+  const day = today ? ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'][today.getDay()] : '---';
+  return (
+    <time className="tide-date" aria-label={today?.toLocaleDateString('zh-CN', { dateStyle: 'full' })}>
+      <span>{today ? today.getMonth() + 1 : '–'}</span><i>/</i>
+      <strong>{today ? today.getDate() : '–'}</strong><b>{day}</b>
+    </time>
+  );
+}
+
+export function LayoutChrome() {
   const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const { clearHomeSection, requestHomeIntro } = useHomeEntry();
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const isSearchActive = pathname === '/blog' && searchParams.get('search') === '1';
-
+  const dialog = useRef<HTMLDialogElement>(null);
+  const { clearHomeSection, prepareHomeSection, requestHomeIntro } = useHomeEntry();
+  const [expanded, setExpanded] = useState(false);
   useEffect(() => {
-    setIsMobileMenuOpen(false);
-  }, [pathname]);
+    if (!expanded) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = previous; };
+  }, [expanded]);
 
-  useEffect(() => {
-    document.body.style.overflow = isMobileMenuOpen ? 'hidden' : '';
-
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [isMobileMenuOpen]);
-
-  const handleHomeClick = (event: MouseEvent<HTMLAnchorElement>) => {
-    const intent = getHomeNavigationIntent({
-      pathname,
-      href: '/',
-      activation: {
-        button: event.button,
-        altKey: event.altKey,
-        ctrlKey: event.ctrlKey,
-        metaKey: event.metaKey,
-        shiftKey: event.shiftKey,
-      },
-    });
+  function onNavigate(event: React.MouseEvent<HTMLAnchorElement>, href: string) {
+    const intent = getHomeNavigationIntent({ pathname, href, activation: event });
     if (intent === 'fresh' || intent === 'returning') {
+      clearHomeSection();
+      requestHomeIntro(intent);
       if (pathname === '/') {
         event.preventDefault();
         window.history.pushState(null, '', '/');
-        window.scrollTo({ top: 0, behavior: 'auto' });
+        window.scrollTo({ top: 0, behavior: 'instant' });
       }
-      clearHomeSection();
-      requestHomeIntro(intent);
+    } else if (intent) {
+      prepareHomeSection(intent);
     }
-  };
-
-  useEffect(() => {
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && isMobileMenuOpen) {
-        setIsMobileMenuOpen(false);
-      }
-    };
-
-    window.addEventListener('keydown', handleEscape);
-    return () => window.removeEventListener('keydown', handleEscape);
-  }, [isMobileMenuOpen]);
+    dialog.current?.close();
+  }
 
   return (
     <>
-      <header
-        className="fixed top-0 left-0 right-0 z-50 py-2 pb-8 px-4 md:px-8 flex items-center bg-p3black/60 backdrop-blur-md backdrop-saturate-150"
-        style={{ maskImage: 'linear-gradient(to bottom, black 40%, transparent 100%)', WebkitMaskImage: 'linear-gradient(to bottom, black 30%, transparent 100%)' }}
-      >
-        <div className="hidden md:flex flex-1 min-w-0 items-center space-x-2 text-sm font-mono text-p3cyan tracking-wider">
-          <Link href="/" onClick={handleHomeClick} className="flex items-center hover:opacity-80 transition-opacity">
-            <Image
-              src="/logo.svg"
-              alt="Logo"
-              width={512}
-              height={512}
-              className="h-10 w-10 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]"
-            />
-          </Link>
-          <span className="text-p3blue"> ❯❯ </span>
-          <Link href="/" onClick={handleHomeClick} className="hover:text-white transition-colors">
-            SYSTEM
-          </Link>
-          <span>{'//'}</span>
-          {pathname === '/' ? (
-            <span>ROOT</span>
-          ) : (
-            pathname
-              .substring(1)
-              .split('/')
-              .map((segment, index, segments) => {
-                const path = `/${segments.slice(0, index + 1).join('/')}`;
-                return (
-                  <span key={path} className="contents">
-                    {index > 0 && <span>/</span>}
-                    <Link
-                      href={path}
-                      className="hover:text-white transition-colors"
-                    >
-                      {decodeURIComponent(segment).toUpperCase()}
-                    </Link>
-                  </span>
-                );
-              })
-          )}
-        </div>
-
-        <nav
-          aria-label="Primary"
-          className="hidden md:flex items-center justify-end gap-1.5"
-        >
-          {NAV_ITEMS.map((item) => (
-            <SkewButton key={item.path} href={item.path}>
-              {item.label}
-            </SkewButton>
-          ))}
-          <SkewButton href="/blog?search=1" hoverActive isActive={isSearchActive}>
-            <span className="flex items-center gap-1.5"><Search size={13} />Search</span>
-          </SkewButton>
-        </nav>
-
-        <div className="md:hidden flex items-center">
-          <Link href="/" onClick={handleHomeClick} className="flex items-center hover:opacity-80 transition-opacity">
-            <Image
-              src="/logo.svg"
-              alt="Logo"
-              width={512}
-              height={512}
-              className="h-8 w-8 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]"
-            />
-          </Link>
-        </div>
-
-        <div className="md:hidden absolute right-4">
-          <HamburgerButton
-            isOpen={isMobileMenuOpen}
-            onToggle={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          />
+      <header className="tide-bar">
+        <Link href="/" onClick={event => onNavigate(event, '/')} className="tide-logo" aria-label="HF's Blog 首页">
+          <span>HF<i>.</i></span>
+        </Link>
+        {pathname === '/' ? <Calendar /> : (
+          <nav className="tide-nav" aria-label="全站导航">
+            {pages.slice(1).map(([href, label, zh]) => (
+              <Link key={href} href={href} onClick={event => onNavigate(event, href)}
+                aria-current={pathname === href || pathname.startsWith(href + '/') ? 'page' : undefined}>
+                {label}<span className="sr-only">{zh}</span>
+              </Link>
+            ))}
+          </nav>
+        )}
+        <div className="tide-tools">
+          <Link href="/blog?search=1" aria-label="搜索文章" title="搜索文章"><Search size={19} strokeWidth={3} /></Link>
+          <button type="button" aria-label="打开菜单" aria-expanded={expanded} aria-controls="site-menu"
+            onClick={() => { dialog.current?.showModal(); setExpanded(true); }}>
+            <span>MENU</span><Menu size={23} strokeWidth={3} />
+          </button>
         </div>
       </header>
-
-      <HamburgerMenu
-        isOpen={isMobileMenuOpen}
-        onToggle={() => setIsMobileMenuOpen(false)}
-        navItems={NAV_ITEMS}
-      />
+      <dialog id="site-menu" ref={dialog} onClose={() => setExpanded(false)} className="tide-dialog"
+        aria-label="网站菜单" onClick={e => { if (e.target === e.currentTarget) dialog.current?.close(); }}>
+        <div className="tide-panel">
+          <button type="button" aria-label="关闭菜单" onClick={() => dialog.current?.close()}><X size={28} /></button>
+          <nav aria-label="所有页面">
+            {pages.map(([href, label, zh]) => (
+              <Link key={href} href={href} onClick={event => onNavigate(event, href)} aria-current={pathname === href ? 'page' : undefined}>
+                <strong>{label}</strong><span>{zh}</span><ArrowUpRight size={26} />
+              </Link>
+            ))}
+          </nav>
+        </div>
+      </dialog>
     </>
   );
-};
+}

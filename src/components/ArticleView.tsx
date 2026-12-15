@@ -22,7 +22,7 @@ export const ArticleView = ({
   const readingTime = estimateReadingTime(post.content);
 
   return (
-    <div className="relative max-w-4xl mx-auto animate-in fade-in slide-in-from-bottom-4 duration-500 overflow-hidden w-full min-w-0">
+    <div className="relative max-w-4xl mx-auto pt-6 animate-in fade-in slide-in-from-bottom-4 duration-500 overflow-hidden w-full min-w-0">
       {headings.length > 0 && (
         <InteractiveToc headings={headings} mode="desktop" />
       )}
@@ -38,22 +38,13 @@ export const ArticleView = ({
           <ShareButton title={post.title} />
         </div>
 
-        <header className="article-surface article-surface-title mb-8 md:mb-12 p-5 md:p-12 overflow-hidden">
-          {/* 背景大字 */}
-          <div className="absolute -right-8 -top-8 text-[8rem] md:text-[12rem] font-display font-black text-white/5 transform -skew-x-12 select-none leading-none pointer-events-none overflow-hidden">
-            {post.category || 'ARTICLE'}
+        <header className="reader-title">
+          <div className="reader-meta">
+            <b>{post.category}</b>
+            <time dateTime={post.date.replaceAll('.', '-')}>{post.date}</time>
+            <span>{readingTime} MIN READ</span>
           </div>
-          
-          <div className="relative z-10">
-            <div className="flex flex-wrap gap-4 text-xs font-mono text-p3cyan mb-6">
-              <span className="border border-p3cyan bg-p3cyan/10 px-3 py-1.5">{post.date}</span>
-              <span className="bg-p3red text-white px-3 py-1.5 transform -skew-x-12"><span className="inline-block skew-x-12">{post.category}</span></span>
-              <span className="border border-white/20 text-p3mid px-3 py-1.5">{readingTime} MIN READ</span>
-            </div>
-            <h1 className="text-2xl sm:text-4xl md:text-6xl lg:text-7xl font-display font-black uppercase italic leading-tight text-white drop-shadow-lg">
-              {post.title}
-            </h1>
-          </div>
+          <h1>{post.title}</h1>
         </header>
 
         {headings.length > 0 && (

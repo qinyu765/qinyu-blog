@@ -1,61 +1,147 @@
-import React from "react";
-import Link from "next/link";
-import { BlogPost } from "@/types";
-import { blogPostPath } from "@/lib/content/routes";
+'use client';
 
-interface HeroSectionProps {
-  latestPost: BlogPost;
+import React, { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import { ArrowDown, ArrowUpRight, Pause, Play, RotateCcw } from 'lucide-react';
+import type { BlogPost } from '@/types';
+import { blogPostPath } from '@/lib/content/routes';
+
+const entries = [
+  ['/blog', 'ARTICLES', '文章'],
+  ['/topics', 'TOPICS', '专题'],
+  ['#about', 'ABOUT', '关于我'],
+  ['#favorites', 'FAVORITES', '收藏'],
+] as const;
+
+function Surface() {
+  return (
+    <svg className="tide-surface" viewBox="0 0 1440 300" preserveAspectRatio="none">
+      <defs>
+        <filter id="surface-flow" x="-10%" y="-35%" width="120%" height="180%" colorInterpolationFilters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency=".009 .047" numOctaves="3" seed="34" />
+          <feDisplacementMap in="SourceGraphic" scale="110" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </defs>
+      <g fill="#caffff" filter="url(#surface-flow)">
+        <path opacity=".62" d="M-40-40H1500V52Q1360 110 1240 60T992 85Q833 109 693 72T325 92T-40 88Z"/>
+        <path opacity=".38" d="M-50 134Q120 102 222 117T523 105T789 118T1214 88L1460 116V125Q1290 106 1001 145T589 133Q301 129 223 154T-50 134"/>
+        <path opacity=".4" d="M45 175Q220 150 471 174T747 164Q532 206 331 177T45 175M759 153Q964 145 1141 167T1450 139L1500 161Q1381 190 1140 178T759 153"/>
+        <path opacity=".34" d="M74 212L267 191 231 211ZM560 223L870 188 776 215ZM991 225L1410 198 1253 221Z"/>
+      </g>
+    </svg>
+  );
 }
 
-export const HeroSection: React.FC<HeroSectionProps> = ({ latestPost }) => {
+function Water() {
   return (
-    <section
-      data-home-orb-trigger="true"
-      className="relative flex min-h-[60vh] w-full items-center lg:min-h-[calc(100svh-5rem)]"
-    >
-      <div className="grid w-full grid-cols-1 items-center gap-8 lg:block lg:min-h-[calc(100svh-5rem)]">
-        {/* 介绍文案 */}
-        <div className="z-10 space-y-6 lg:absolute lg:left-0 lg:top-[38%] lg:w-[39%] lg:-translate-y-1/2">
-          <p className="text-sm md:text-base font-light border border-p3blue/30 border-l-[4px] border-l-p3blue bg-p3dark/90 px-6 py-5 backdrop-blur-md max-w-lg text-p3white/90 leading-relaxed shadow-[3px_3px_0_0_rgba(18,105,204,0.5)]">
-            简单写写博客，记录一些想法和经历。偶尔也会分享一些有趣的资源和工具。欢迎来到我的个人博客！希望你能在这里找到一些有价值的内容。
-          </p>
-        </div>
+    <div aria-hidden="true" className="tide-water">
+      <Surface />
+      <div className="tide-sun" />
+      <div className="tide-shafts" />
+      <div className="tide-orbit" />
+      <div className="tide-figure">
+        <picture><img src="/images/after-hours.webp" width={1122} height={1402} alt="" fetchPriority="high" /></picture>
+      </div>
+      <div className="tide-foam">
+        {/* 确定性分布使静态导出和客户端水合结果一致。 */}
+        {Array.from({ length: 30 }, (_, i) => (
+          <i key={i} style={{
+            left: ((i * 47 + 9) % 101) + '%',
+            top: ((i * 31 + 7) % 98) + '%',
+            width: (i % 7 === 0 ? 20 : 3 + i % 9) + 'px',
+            animationDelay: -(i * 1.7) + 's',
+            animationDuration: 6 + (i % 8) + 's',
+          }} />
+        ))}
+      </div>
+    </div>
+  );
+}
 
-        {/* Featured Post Card */}
-        <div className="relative z-10 lg:absolute lg:bottom-[8%] lg:right-0 lg:w-[54%] xl:w-[52%]">
-          <Link
-            href={blogPostPath(latestPost.id)}
-            className="group relative block transform transition-transform duration-300 hover:-translate-y-1 focus-visible:-translate-y-1 focus-visible:outline-none"
-          >
-            {/* Header Label */}
-            <div className="absolute -top-4 -left-4 z-20 bg-p3red text-p3black px-4 py-1 transform -skew-x-12 font-bold shadow-lg">
-              FEATURED ENTRY
-            </div>
+export function HeroSection({ latestPost }: { latestPost: BlogPost }) {
+  const [choice, setChoice] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [replay, setReplay] = useState(0);
+  const scene = useRef<HTMLElement>(null);
+  const menu = useRef<HTMLElement>(null);
 
-            <div className="relative overflow-hidden border border-white/20 bg-p3dark/90 p-8 backdrop-blur-md transition-colors group-hover:border-p3blue group-focus-visible:border-p3blue">
-              {/* 背景纹理与大字 */}
-              <div className="absolute inset-0 bg-gradient-to-br from-p3blue/10 to-transparent pointer-events-none" />
-              <div className="absolute inset-0 bg-p3r-crosshatch opacity-20 pointer-events-none" />
-              <div className="absolute -right-4 -bottom-4 text-8xl md:text-9xl font-display font-black text-white/5 transform -skew-x-12 select-none uppercase pointer-events-none">
-                {latestPost.category || 'ENTRY'}
-              </div>
+  useEffect(() => {
+    const root = scene.current;
+    if (!root) return;
 
-              <div className="relative z-10">
-                <div className="flex justify-between items-center text-p3cyan/80 text-sm font-mono mb-6 border-b border-white/10 pb-4">
-                  <span className="bg-p3cyan/10 px-2 py-1">{latestPost.date}</span>
-                  <span className="border border-p3cyan/30 px-2 py-1 -skew-x-12"><span className="inline-block skew-x-12">{latestPost.category}</span></span>
-                </div>
-                <h2 className="text-balance text-4xl md:text-5xl font-display font-bold uppercase mb-6 text-white transition-colors leading-tight">
-                  {latestPost.title}
-                </h2>
-                <p className="text-p3mid font-light text-base md:text-lg leading-relaxed border-l-4 border-p3red pl-4">
-                  {latestPost.excerpt}
-                </p>
-              </div>
-            </div>
-          </Link>
-        </div>
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const observer = new IntersectionObserver(([entry]) => {
+      root.toggleAttribute('data-offscreen', !entry.isIntersecting);
+    });
+    observer.observe(root);
+    const onPointer = (event: PointerEvent) => {
+      if (preference.matches || event.pointerType !== 'mouse' || paused) return;
+      root.style.setProperty('--drift-x', (event.clientX / window.innerWidth - 0.5) * 28 + 'px');
+      root.style.setProperty('--drift-y', (event.clientY / window.innerHeight - 0.5) * 20 + 'px');
+    };
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey ||
+          window.scrollY > root.clientHeight * 0.25 || document.querySelector('dialog[open]')) return;
+      if (event.target !== document.body && !menu.current?.contains(event.target as Node)) return;
+      const links = menu.current?.querySelectorAll('a');
+      if (!links?.length) return;
+      if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+        event.preventDefault();
+        const next = (choice + (event.key === 'ArrowUp' ? -1 : 1) + links.length) % links.length;
+        links[next].focus({ preventScroll: true });
+      } else if (event.key === 'Enter' && event.target === document.body) {
+        event.preventDefault();
+        links[choice].click();
+      }
+    };
+    root.addEventListener('pointermove', onPointer);
+    window.addEventListener('keydown', handleKey);
+    return () => {
+      observer.disconnect();
+      root.removeEventListener('pointermove', onPointer);
+      window.removeEventListener('keydown', handleKey);
+    };
+  }, [choice, paused]);
+
+  return (
+    <section ref={scene} className="tide" aria-label="HF 的博客" data-home-orb-trigger="true" data-paused={paused}>
+      <Water />
+      <div className="tide-type">
+        <h1 aria-label="HF's Blog">
+          <span>HF<span className="tide-quote">’</span>S</span>
+          <span>BLOG</span>
+        </h1>
+        <nav className="tide-options" ref={menu} aria-label="主菜单">
+          {entries.map(([href, label, zh], i) => (
+            <Link key={href} href={href} onFocus={() => setChoice(i)}
+              onPointerEnter={() => setChoice(i)} data-selected={choice === i}>
+              <span>{label}</span><small>{zh}</small><ArrowUpRight aria-hidden="true" />
+            </Link>
+          ))}
+        </nav>
+      </div>
+      <Link className="tide-feature" href={blogPostPath(latestPost.id)}>
+        <b>LATEST</b><time dateTime={latestPost.date.replaceAll('.', '-')}>{latestPost.date}</time>
+        <strong>{latestPost.title}</strong>
+        <ArrowUpRight size={19} aria-hidden="true" />
+      </Link>
+      <a href="#recent" className="tide-scroll" aria-label="向下查看近期文章">SCROLL <ArrowDown size={17} /></a>
+      <div className="tide-controls">
+        <button type="button" aria-label="重播开场" title="重播开场" onClick={() => { setPaused(false); setReplay(replay + 1); }}>
+          <RotateCcw size={17} />
+        </button>
+        <button type="button" aria-label={paused ? '继续动画' : '暂停动画'} title={paused ? '继续动画' : '暂停动画'} onClick={() => setPaused(!paused)}>
+          {paused ? <Play size={17} /> : <Pause size={17} />}
+        </button>
+      </div>
+      <div key={replay} className="tide-intro" aria-hidden="true">
+        <div><em>Between Seconds</em><span>写在两秒之间</span></div>
+        <svg viewBox="0 0 1000 120" preserveAspectRatio="none">
+          <path fill="#a1ffff" d="M0 0H1000V40Q832 12 590 82T0 62Z" />
+          <path fill="#14cde6" d="M0 0H1000V66Q803 108 520 55T0 97Z" />
+          <path fill="white" d="M0 0H1000V26Q775 0 420 55T0 36Z" />
+        </svg>
       </div>
     </section>
   );
-};
+}

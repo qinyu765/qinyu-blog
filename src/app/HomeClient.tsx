@@ -48,7 +48,7 @@ export const HomeClient: React.FC<HomeClientProps> = ({ posts, favorites }) => {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] animate-in fade-in duration-700">
         <h1 className="text-5xl sm:text-7xl md:text-9xl font-display font-black italic tracking-tighter text-transparent bg-clip-text bg-gradient-to-b from-white to-p3mid">
-          PERSONA
+          HF&rsquo;S
           <br />
           BLOG
         </h1>
@@ -60,12 +60,12 @@ export const HomeClient: React.FC<HomeClientProps> = ({ posts, favorites }) => {
   }
 
   const latestPost = posts[0];
-  const otherPosts = posts.slice(1);
+
 
   return (
-    <div className="flex flex-col gap-12 animate-in fade-in slide-in-from-bottom-8 duration-700">
+    <div className="tide-home">
       <HeroSection latestPost={latestPost} />
-      <RecentLogs posts={otherPosts} />
+      <RecentLogs posts={posts} />
       <div>
         <AboutSection />
       </div>

@@ -2,10 +2,10 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
-import { Menu, Search, X, ArrowUpRight } from 'lucide-react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { Menu, Search, X } from 'lucide-react';
 import { useHomeEntry } from '@/components/providers/HomeEntryProvider';
-import { getHomeNavigationIntent } from '@/lib/home-entry';
+import { getHomeNavigationIntent, getHomeSectionFromHash } from '@/lib/home-entry';
 
 const pages = [
   ['/', 'HOME', '主页'],
@@ -32,24 +32,66 @@ function Calendar() {
   );
 }
 
+type Landing = 'hero' | 'feed' | 'about' | 'favorites';
+
+function readLanding(): Landing {
+  if (typeof window === 'undefined' || !document.querySelector('.tide-home')) return 'hero';
+
+  // The fixed bar needs the current section even if navigation did not change the pathname.
+  const y = window.scrollY;
+  const headerBottom = (document.querySelector('.tide-bar')?.clientHeight ?? 68) + 20;
+  for (const section of ['favorites', 'about'] as const) {
+    const rect = document.getElementById(section)?.getBoundingClientRect();
+    if (rect && rect.top <= headerBottom && rect.bottom > headerBottom) return section;
+  }
+  const hash = getHomeSectionFromHash(window.location.hash);
+  const menuBottom = document.querySelector('.tide-options')?.getBoundingClientRect().bottom ?? 0;
+  if (hash && y < headerBottom) return hash;
+  return menuBottom > headerBottom ? 'hero' : 'feed';
+}
+
+function watchLanding(notify: () => void) {
+  let queued = 0;
+  const onUpdate = () => {
+    if (queued) return;
+    queued = window.requestAnimationFrame(() => { queued = 0; notify(); });
+  };
+  for (const type of ['scroll', 'resize', 'hashchange', 'popstate']) {
+    window.addEventListener(type, onUpdate, { passive: true });
+  }
+  onUpdate();
+  return () => {
+    window.cancelAnimationFrame(queued);
+    for (const type of ['scroll', 'resize', 'hashchange', 'popstate']) window.removeEventListener(type, onUpdate);
+  };
+}
+
+const atTop = () => 'hero' as const;
+const noWatch = () => () => {};
+
 export function LayoutChrome() {
   const pathname = usePathname();
   const dialog = useRef<HTMLDialogElement>(null);
-  const { clearHomeSection, prepareHomeSection, requestHomeIntro } = useHomeEntry();
+  const { clearHomeSection, pendingHomeSection, prepareHomeSection, requestHomeIntro } = useHomeEntry();
   const [expanded, setExpanded] = useState(false);
+  const onHome = pathname === '/';
+  const landing = useSyncExternalStore(onHome ? watchLanding : noWatch, onHome ? readLanding : atTop, atTop);
+  const section = pendingHomeSection ?? landing;
+  const inHero = onHome && section === 'hero';
+
   useEffect(() => {
-    if (!expanded) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => { document.body.style.overflow = previous; };
-  }, [expanded]);
+    const desktop = window.matchMedia('(min-width:741px)');
+    const closeOnDesktop = () => { if (desktop.matches) dialog.current?.close(); };
+    desktop.addEventListener('change', closeOnDesktop);
+    return () => desktop.removeEventListener('change', closeOnDesktop);
+  }, []);
 
   function onNavigate(event: React.MouseEvent<HTMLAnchorElement>, href: string) {
     const intent = getHomeNavigationIntent({ pathname, href, activation: event });
     if (intent === 'fresh' || intent === 'returning') {
       clearHomeSection();
       requestHomeIntro(intent);
-      if (pathname === '/') {
+      if (onHome) {
         event.preventDefault();
         window.history.pushState(null, '', '/');
         window.scrollTo({ top: 0, behavior: 'instant' });
@@ -60,38 +102,45 @@ export function LayoutChrome() {
     dialog.current?.close();
   }
 
+  function current(href: string): 'location' | 'page' | undefined {
+    if (href.startsWith('/#')) return onHome && href.slice(2) === section ? 'location' : undefined;
+    if (href === '/') return inHero ? 'page' : undefined;
+    return pathname === href || pathname.startsWith(href + '/') ? 'page' : undefined;
+  }
+
   return (
     <>
-      <header className="tide-bar">
+      <header className="tide-bar" data-hero={inHero}>
         <Link href="/" onClick={event => onNavigate(event, '/')} className="tide-logo" aria-label="HF's Blog 首页">
           <span>HF<i>.</i></span>
         </Link>
-        {pathname === '/' ? <Calendar /> : (
-          <nav className="tide-nav" aria-label="全站导航">
-            {pages.slice(1).map(([href, label, zh]) => (
-              <Link key={href} href={href} onClick={event => onNavigate(event, href)}
-                aria-current={pathname === href || pathname.startsWith(href + '/') ? 'page' : undefined}>
-                {label}<span className="sr-only">{zh}</span>
-              </Link>
-            ))}
-          </nav>
-        )}
+        {inHero && <Calendar />}
+        <nav className="tide-nav" aria-label="全站导航" hidden={inHero}>
+          {pages.slice(1).map(([href, label, zh]) => (
+            <Link key={href} href={href} onClick={event => onNavigate(event, href)} aria-current={current(href)}>
+              <span>{label}</span><span className="sr-only">{zh}</span>
+            </Link>
+          ))}
+        </nav>
         <div className="tide-tools">
-          <Link href="/blog?search=1" aria-label="搜索文章" title="搜索文章"><Search size={19} strokeWidth={3} /></Link>
+          <Link href="/blog?search=1" aria-label="搜索文章" title="搜索文章"><Search size={19} strokeWidth={2.3} /></Link>
           <button type="button" aria-label="打开菜单" aria-expanded={expanded} aria-controls="site-menu"
-            onClick={() => { dialog.current?.showModal(); setExpanded(true); }}>
-            <span>MENU</span><Menu size={23} strokeWidth={3} />
+            onClick={() => { if (dialog.current) { dialog.current.showModal(); setExpanded(true); } }}>
+            <Menu size={22} strokeWidth={2.3} />
           </button>
         </div>
       </header>
       <dialog id="site-menu" ref={dialog} onClose={() => setExpanded(false)} className="tide-dialog"
         aria-label="网站菜单" onClick={e => { if (e.target === e.currentTarget) dialog.current?.close(); }}>
         <div className="tide-panel">
-          <button type="button" aria-label="关闭菜单" onClick={() => dialog.current?.close()}><X size={28} /></button>
+          <div className="tide-panel-head">
+            <span>NAVIGATION</span>
+            <button type="button" aria-label="关闭菜单" onClick={() => dialog.current?.close()}><X size={19} /></button>
+          </div>
           <nav aria-label="所有页面">
             {pages.map(([href, label, zh]) => (
-              <Link key={href} href={href} onClick={event => onNavigate(event, href)} aria-current={pathname === href ? 'page' : undefined}>
-                <strong>{label}</strong><span>{zh}</span><ArrowUpRight size={26} />
+              <Link key={href} href={href} onClick={event => onNavigate(event, href)} aria-current={current(href)}>
+                <strong>{label}</strong><span>{zh}</span>
               </Link>
             ))}
           </nav>

@@ -28,11 +28,9 @@ export const ArticleView = ({
       )}
 
       <article>
-        <div className="flex justify-between items-center mb-8">
-          <Link href={backLink.to} className="group flex items-center space-x-2 text-sm font-bold uppercase tracking-widest text-white/60 hover:text-p3cyan transition-colors">
-            <div className="bg-white/10 p-2 transform -skew-x-12 group-hover:bg-p3cyan group-hover:text-black transition-colors">
-              <div className="transform skew-x-12"><ChevronLeft size={16} /></div>
-            </div>
+        <div className="reader-actions">
+          <Link href={backLink.to} className="topic-back">
+            <ChevronLeft size={17} aria-hidden="true" />
             <span>{backLink.label}</span>
           </Link>
           <ShareButton title={post.title} />
@@ -64,7 +62,7 @@ export const ArticleView = ({
           </div>
           <div className="flex justify-between items-stretch gap-4">
             {prevPost ? (
-              <Link href={prevPost.linkTo} className="group flex items-center space-x-3 text-sm text-white/50 hover:text-p3cyan transition-colors min-w-0">
+              <Link href={prevPost.linkTo} className="group flex items-center space-x-3 text-sm text-white/80 hover:text-white transition-colors min-w-0">
                 <ChevronLeft size={16} className="shrink-0" />
                 <div className="min-w-0">
                   <div className="text-xs uppercase tracking-widest mb-1">Prev</div>
@@ -73,7 +71,7 @@ export const ArticleView = ({
               </Link>
             ) : <div />}
             {nextPost ? (
-              <Link href={nextPost.linkTo} className="group flex items-center space-x-3 text-sm text-white/50 hover:text-p3cyan transition-colors text-right min-w-0">
+              <Link href={nextPost.linkTo} className="group flex items-center space-x-3 text-sm text-white/80 hover:text-white transition-colors text-right min-w-0">
                 <div className="min-w-0">
                   <div className="text-xs uppercase tracking-widest mb-1">Next</div>
                   <div className="font-bold uppercase truncate">{nextPost.title}</div>

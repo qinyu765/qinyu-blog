@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import type { BlogPost } from '@/types';
 import { blogPostPath } from '@/lib/content/routes';
 
@@ -8,7 +8,6 @@ export function RecentLogs({ posts }: { posts: BlogPost[] }) {
     <section id="recent" className="record-section">
       <div className="record-heading">
         <h2>RECENT<span>.</span></h2>
-        <Link href="/blog">全部文章 <ArrowRight size={18} aria-hidden="true" /></Link>
       </div>
       <ol className="record-list">
         {posts.slice(0, 5).map((post, i) => (
@@ -18,11 +17,11 @@ export function RecentLogs({ posts }: { posts: BlogPost[] }) {
               <time>{post.date}</time>
               <strong>{post.title}</strong>
               <span>{post.category}</span>
-              <ArrowUpRight size={24} aria-hidden="true" />
             </Link>
           </li>
         ))}
       </ol>
+      <div className="archive-more"><Link href="/blog">全部文章 <ArrowRight size={15} aria-hidden="true" /></Link></div>
     </section>
   );
 }

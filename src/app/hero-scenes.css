@@ -1,0 +1,175 @@
+/* The route renders one image at a time. All fills, masks, and movement are presentation-only. */
+.hero-scene-art { position:absolute; inset:0; z-index:-1; overflow:hidden; pointer-events:none; isolation:isolate; }
+.hero-scene-art :is(img,.hero-scene-shard) { position:absolute; display:block; max-height:none; max-width:none; }
+.hero-scene-art img { object-fit:cover; }
+.hero-scene-art:not([data-treatment=drift])::after { content:''; position:absolute; inset:0; pointer-events:none; }
+.hero-scene-filters { position:absolute; top:0; left:0; width:0; height:0; }
+.tide[data-hero-scene=loading] .tide-water { background:linear-gradient(155deg,#3ed6f6,#1463cb 45%,#112688); }
+
+.hero-scene-picker {
+  position:absolute; z-index:3; top:15px; right:calc(clamp(16px,3.4vw,62px) + 53px);
+  display:flex; height:38px; align-items:center; gap:7px; padding:0 9px;
+  color:#f4f9ff; background:#091735e6; border:1px solid #d3eeff80;
+}
+.hero-scene-picker select {
+  appearance:none; background:transparent; color:inherit; line-height:1.2; min-height:36px;
+  font:650 12px/1.2 var(--text); cursor:pointer; padding:0 12px 0 1px;
+}
+.hero-scene-picker select option { color:#f8fafc; background:#0b1835; }
+.hero-scene-picker > svg:last-child { position:absolute; right:6px; pointer-events:none; width:11px; }
+.hero-scene-credit {
+  position:absolute; z-index:2; right:max(140px,12vw); bottom:4.9%; padding:7px;
+  color:#f2f8ff; font:650 11px/1.2 var(--text); text-shadow:0 1px 4px #041331;
+  text-decoration:underline; text-underline-offset:3px;
+}
+.tide-intro[data-ready=false] { animation:none !important; }
+.tide-intro[data-ready=false] > div { animation:none; }
+.tide-controls { z-index:74; }
+body:has(:target) .tide-intro, .tide:has(.tide-type :focus-visible) .tide-intro { display:none; }
+.tide:is([data-paused=true],[data-offscreen]) .hero-scene-art :is(picture,img,svg,i),
+.tide:is([data-paused=true],[data-offscreen]) .hero-scene-art::before { animation-play-state:paused; }
+
+/* 1. 水下漂浮：原图蓝底通过色键透明，移动的是黑白主体。 */
+.hero-scene-art[data-treatment=drift] img {
+  left:22%; top:12%; width:78%; height:79%; object-fit:contain; object-position:right center;
+  clip-path:inset(0 0 0 .6%);
+  filter:url(#hero-drift-key) drop-shadow(4px 15px 23px #061e775e);
+  mask-image:linear-gradient(90deg,transparent 4%,#0008 19%,black 30%),
+             linear-gradient(0deg,transparent 1%,black 19%,black 96%,#000b 100%);
+  mask-composite:intersect; -webkit-mask-composite:source-in;
+  transform-origin:77% 53%;
+  transform:translate(calc(var(--drift-x) * .33),calc(var(--drift-y) * .33));
+  animation:scene-enter .78s ease-out both, hero-drift 8.5s ease-in-out .7s infinite alternate;
+}
+@keyframes scene-enter { from { opacity:0; } to { opacity:1; } }
+@keyframes hero-drift { to { translate:-.9vw 1.5svh; rotate:1.4deg; } }
+
+/* 2. 镜片折光：遮去原先的菜单条，保留镜片和右侧眼睛，折光独立扫过。 */
+.hero-scene-art[data-treatment=shard] .hero-scene-shard {
+  inset:-2% -3% -2% 1%; width:102%; height:104%; animation:scene-enter .55s ease-out both, hero-shard-float 11s ease-in-out infinite alternate;
+}
+.hero-scene-art[data-treatment=shard]::before {
+  content:''; position:absolute; inset:3% 1% 27% 49%; z-index:1; opacity:0;
+  background:linear-gradient(115deg,transparent 26%,#9be7ff00 43%,#a7f4ff91 47%,#e2fbff75 48%,transparent 52%);
+  clip-path:polygon(28% 18%,63% 7%,99% 27%,92% 69%,58% 96%,21% 71%);
+  mix-blend-mode:screen; animation:hero-glass 9s ease-in-out .55s infinite;
+}
+.hero-scene-art[data-treatment=shard]::after { background:linear-gradient(0deg,#072496a6 0%,transparent 22%); }
+.tide[data-hero-scene=shard] .tide-intro { animation:shard-open 1.76s cubic-bezier(.7,.1,.25,.97) both; }
+.tide[data-hero-scene=shard] .tide-intro svg { display:none; }
+@keyframes shard-open {
+  0%,43% { clip-path:polygon(0 0,100% 0,100% 100%,0 100%); }
+  100% { clip-path:polygon(0 0,0 0,0 0,0 0); visibility:hidden; }
+}
+@keyframes hero-shard-float { to { transform:translate(-.6%,.6%) scale(1.013); } }
+@keyframes hero-glass {
+  0%,8% { opacity:0; transform:translate(11%,-14%); }
+  24% { opacity:.65; } 42%,100% { opacity:0; transform:translate(-19%,16%); }
+}
+
+/* 3. 倒影：原图构图的左段取景移到舞台右边，人物保留其原本朝向。 */
+.hero-scene-art[data-treatment=dive] img {
+  left:41%; top:-4%; width:63%; height:108%; object-position:0% 75%;
+  mask-image:linear-gradient(90deg,transparent 0%,#000b 17%,black 30%,black 83%,#0009 100%);
+  transform-origin:40% 70%; animation:scene-enter .7s ease-out both, hero-dive-drift 12s ease-in-out infinite alternate;
+}
+.hero-scene-art[data-treatment=dive]::after {
+  background:linear-gradient(0deg,#132385ce 0%,transparent 22%),linear-gradient(90deg,transparent 46%,#266bdb15);
+}
+.hero-scene-art[data-treatment=dive]::before {
+  content:''; position:absolute; inset:0 0 38% 48%; z-index:1; mix-blend-mode:screen;
+  background:conic-gradient(from 174deg at 52% -8%, #c2fcff4d 0deg,transparent 8deg 15deg,#d6f7ff35 18deg,transparent 24deg 30deg,#d6f7ff26 35deg,transparent 46deg);
+  mask-image:linear-gradient(black,transparent 92%); animation:hero-canopy 10s ease-in-out infinite alternate;
+}
+@keyframes hero-dive-drift { to { transform:translate(1.5%,1%) rotate(-.9deg); } }
+@keyframes hero-canopy { to { transform:translate(5%,-1%) rotate(4.5deg); opacity:.47; } }
+
+/* 4. 深水大厅：保留场景全貌，微推镜及独立碎片产生前后层次。 */
+.hero-scene-art[data-treatment=hall] img {
+  inset:0; width:100%; height:100%; object-position:72% 52%;
+  animation:scene-enter .58s ease-out both, hero-hall-depth 16s ease-in-out infinite alternate;
+}
+.hero-scene-art[data-treatment=hall]::after {
+  background:linear-gradient(90deg,#05275b70 0%,#062a5926 29%,transparent 54%),
+             linear-gradient(0deg,#071d79c7 0%,transparent 25%);
+}
+.hero-scene-bits { position:absolute; inset:0; z-index:1; }
+.hero-scene-bits i {
+  position:absolute; display:block; aspect-ratio:1; opacity:0;
+  background:#57cfffa6; clip-path:polygon(53% 0,100% 35%,81% 100%,0 66%);
+  animation:hero-hall-bit 10s linear infinite;
+}
+.hero-scene-bits i:nth-child(3n) { background:#eb8fcd9c; }
+.tide[data-hero-scene=hall] .tide-intro { animation:hall-open 1.72s cubic-bezier(.68,.08,.32,1) both; }
+.tide[data-hero-scene=hall] .tide-intro svg { display:none; }
+@keyframes hall-open {
+  0%,45% { transform:translateY(0); opacity:1; }
+  100% { transform:translateY(6%); opacity:0; visibility:hidden; }
+}
+@keyframes hero-hall-depth { from { transform:scale(1.015); } to { transform:scale(1.065) translateX(-.6%); } }
+@keyframes hero-hall-bit {
+  0% { opacity:0; transform:translate(0,2rem) rotate(-23deg) scale(.7); }
+  25%,65% { opacity:.48; }
+  100% { opacity:0; transform:translate(1.5rem,-4.7rem) rotate(24deg) scale(1.08); }
+}
+
+/* 5. 列车：隔绝水下特效，保留整幅原图，车身和独立窗光错速。 */
+.hero-scene-art[data-treatment=train] img {
+  inset:0; width:100%; height:100%; object-position:42% 52%;
+  animation:train-arrive 1.8s cubic-bezier(.2,.72,.24,1) both, train-camera 10s ease-in-out 1.8s infinite alternate;
+}
+.hero-scene-art[data-treatment=train]::before {
+  content:''; position:absolute; inset:4% auto 42% -55%; width:52%; z-index:1;
+  mix-blend-mode:screen; opacity:0;
+  background:linear-gradient(109deg,transparent 19%,#56baf51f 30%,#c6efffb5 47%,#abedff5f 51%,transparent 77%);
+  filter:blur(13px); mask-image:linear-gradient(0deg,transparent,#000 25%,#000 82%,transparent);
+  animation:window-light 8.7s ease-in-out .42s infinite both;
+}
+.hero-scene-art[data-treatment=train]::after {
+  background:linear-gradient(90deg,#061934be 0%,#091b458c 31%,#0c215e20 55%,transparent 74%),
+             linear-gradient(0deg,#060e31dc 0%,#081d552c 24%,transparent 46%);
+}
+.tide[data-hero-scene=train] .tide-water { display:none; }
+.tide[data-hero-scene=train] .tide-type h1 { color:#eaffff; text-shadow:.035em .047em #052565; }
+.tide[data-hero-scene=train] .tide-type h1 > span:last-child { color:#fff; text-shadow:.035em .047em #052565; }
+body:has(.tide[data-hero-scene=train]) .tide-bar[data-hero=true] .tide-date { color:white; text-shadow:1px 1px #092249,-1px -1px #092249; }
+.tide[data-hero-scene=train] .tide-intro {
+  background:linear-gradient(121deg,#deeff8,#fff 58%,#e8f8fd);
+  animation:train-shutter 1.62s cubic-bezier(.68,.07,.27,1) both;
+}
+.tide[data-hero-scene=train] .tide-intro svg { display:none; }
+@keyframes train-shutter { 0%,43% { transform:translateX(0); } 100% { transform:translateX(-130%); visibility:hidden; } }
+@keyframes train-arrive {
+  from { transform:translate3d(2%,0,0) scale(1.085); filter:brightness(.92); }
+  to { transform:translate3d(0,0,0) scale(1.042); filter:brightness(1); }
+}
+@keyframes train-camera {
+  from { transform:translate3d(0,0,0) scale(1.042); }
+  to { transform:translate3d(-1.7%,-.62%,0) scale(1.063); }
+}
+@keyframes window-light {
+  0% { transform:translateX(0); opacity:0; }
+  12% { opacity:.24; } 22% { opacity:.92; } 40% { opacity:.57; }
+  54%,100% { transform:translateX(298%); opacity:0; }
+}
+@media (max-width:740px),(max-aspect-ratio:4/5) {
+  .hero-scene-picker { top:64px; right:5%; height:41px; }
+  .hero-scene-picker select { min-height:39px; }
+  .hero-scene-credit { right:6%; bottom:10.1%; font-size:10px; }
+  .hero-scene-art[data-treatment=drift] img { left:-30vw; top:12%; width:130vw; height:69vw; }
+  .hero-scene-art[data-treatment=shard] .hero-scene-shard { width:122%; height:68%; top:9%; left:-22%; }
+  .hero-scene-art[data-treatment=shard]::after { background:linear-gradient(0deg,#1538bd 11%,#1350cda8 36%,transparent 65%); }
+  .hero-scene-art[data-treatment=dive] img { left:11%; width:92%; height:65%; top:-12%; object-position:0% 70%; }
+  .hero-scene-art[data-treatment=dive]::after { background:linear-gradient(0deg,#14278c 8%,#2048c698 39%,transparent 61%); }
+  .hero-scene-art[data-treatment=hall] img { object-position:88% center; }
+  .hero-scene-art[data-treatment=hall]::after { background:linear-gradient(0deg,#111e8dcc 7%,#062a5938 40%,transparent 65%); }
+  .hero-scene-art[data-treatment=train] img { object-position:46% center; }
+  .hero-scene-art[data-treatment=train]::before { inset:8% auto 45% -65%; width:63%; filter:blur(9px); }
+  .hero-scene-art[data-treatment=train]::after {
+    background:linear-gradient(90deg,#041c4b73 0%,transparent 56%),
+      linear-gradient(0deg,#060e38ef 0%,#0a225ed1 29%,#0b23542b 70%,transparent 85%);
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  .tide .hero-scene-art::before,.tide .hero-scene-art :is(picture,img,svg,i) { animation:none !important; transition:none !important; transform:none !important; }
+}

@@ -2,9 +2,11 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowDown, ArrowUpRight, Pause, Play, RotateCcw } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, ChevronDown, Pause, Play, RotateCcw, Shuffle } from 'lucide-react';
 import type { BlogPost } from '@/types';
 import { blogPostPath } from '@/lib/content/routes';
+import { HERO_SCENES, isHeroSceneId, loadHeroScene, rememberHeroScene, type HeroSceneId } from '@/lib/hero-scenes';
+import { HeroSceneArt } from '@/components/home/HeroSceneArt';
 
 const entries = [
   ['/blog', 'ARTICLES', '文章'],
@@ -32,19 +34,18 @@ function Surface() {
   );
 }
 
-function Water() {
+function Water({ id }: { id: HeroSceneId | null }) {
+  const surfaced = id === 'drift' || id === 'shard' || id === null;
   return (
     <div aria-hidden="true" className="tide-water">
-      <Surface />
+      {surfaced && <Surface />}
       <div className="tide-sun" />
       <div className="tide-shafts" />
       <div className="tide-orbit" />
-      <div className="tide-figure">
-        <picture><img src="/images/after-hours.webp" width={1122} height={1402} alt="" fetchPriority="high" /></picture>
-      </div>
+      {id === 'drift' && <div className="tide-entry-ring"><i /><i /><i /></div>}
       <div className="tide-foam">
         {/* 确定性分布使静态导出和客户端水合结果一致。 */}
-        {Array.from({ length: 30 }, (_, i) => (
+        {Array.from({ length: id === 'drift' ? 24 : 13 }, (_, i) => (
           <i key={i} style={{
             left: ((i * 47 + 9) % 101) + '%',
             top: ((i * 31 + 7) % 98) + '%',
@@ -62,6 +63,34 @@ export function HeroSection({ latestPost }: { latestPost: BlogPost }) {
   const [choice, setChoice] = useState(0);
   const [paused, setPaused] = useState(false);
   const [replay, setReplay] = useState(0);
+  const [active, setActive] = useState<HeroSceneId | null>(null);
+  const [opening, setOpening] = useState(false);
+  const [loaded, setLoaded] = useState<HeroSceneId | null>(null);
+  const sceneInitialized = useRef(false);
+  const current = HERO_SCENES.find(item => item.id === active);
+
+  useEffect(() => {
+    if (sceneInitialized.current) return;
+    sceneInitialized.current = true;
+    const restored = loadHeroScene();
+    setActive(restored.id);
+    setOpening(restored.first && window.location.hash.length === 0);
+  }, []);
+
+  function changeScene(value: string) {
+    if (!isHeroSceneId(value) || value === active) return;
+    rememberHeroScene(value);
+    setActive(value);
+    setLoaded(null);
+    setOpening(false);
+  }
+
+  function replayScene() {
+    setPaused(false);
+    setOpening(true);
+    setReplay(cycle => cycle + 1);
+  }
+
   const scene = useRef<HTMLElement>(null);
   const menu = useRef<HTMLElement>(null);
 
@@ -104,8 +133,9 @@ export function HeroSection({ latestPost }: { latestPost: BlogPost }) {
   }, [choice, paused]);
 
   return (
-    <section ref={scene} className="tide" aria-label="HF 的博客" data-home-orb-trigger="true" data-paused={paused}>
-      <Water />
+    <section ref={scene} className="tide" aria-label="HF 的博客" data-home-orb-trigger="true" data-paused={paused} data-hero-scene={active ?? 'loading'}>
+      <Water key={'water-' + replay} id={active} />
+      {current && <HeroSceneArt key={current.id + ':' + replay} scene={current} onReady={() => setLoaded(current.id)} />}
       <div className="tide-type">
         <h1 aria-label="HF's Blog">
           <span>HF<span className="tide-quote">’</span>S</span>
@@ -120,6 +150,15 @@ export function HeroSection({ latestPost }: { latestPost: BlogPost }) {
           ))}
         </nav>
       </div>
+      <label className="hero-scene-picker">
+        <Shuffle size={14} aria-hidden="true" />
+        <select aria-label="首页场景" value={active ?? ''} onChange={event => changeScene(event.target.value)} disabled={!active}>
+          <option value="" disabled>场景</option>
+          {HERO_SCENES.map(option => <option key={option.id} value={option.id}>{option.title}</option>)}
+        </select>
+        <ChevronDown size={14} aria-hidden="true" />
+      </label>
+      <Link className="hero-scene-credit" href="/about-media" aria-label="首页画面来源">画面来源</Link>
       <Link className="tide-feature" href={blogPostPath(latestPost.id)}>
         <b>LATEST</b><time dateTime={latestPost.date.replaceAll('.', '-')}>{latestPost.date}</time>
         <strong>{latestPost.title}</strong>
@@ -127,21 +166,21 @@ export function HeroSection({ latestPost }: { latestPost: BlogPost }) {
       </Link>
       <a href="#recent" className="tide-scroll" aria-label="向下查看近期文章">SCROLL <ArrowDown size={17} /></a>
       <div className="tide-controls">
-        <button type="button" aria-label="重播开场" title="重播开场" onClick={() => { setPaused(false); setReplay(replay + 1); }}>
+        <button type="button" aria-label="重播开场" title="重播开场" disabled={!active} onClick={replayScene}>
           <RotateCcw size={17} />
         </button>
         <button type="button" aria-label={paused ? '继续动画' : '暂停动画'} title={paused ? '继续动画' : '暂停动画'} onClick={() => setPaused(!paused)}>
           {paused ? <Play size={17} /> : <Pause size={17} />}
         </button>
       </div>
-      <div key={replay} className="tide-intro" aria-hidden="true">
-        <div><em>Between Seconds</em><span>写在两秒之间</span></div>
+      {opening && <div key={replay} className="tide-intro" data-ready={active === loaded && active !== null} aria-hidden="true">
+        <div><em lang="en">JUST WAIT</em><span>只需等待</span></div>
         <svg viewBox="0 0 1000 120" preserveAspectRatio="none">
-          <path fill="#a1ffff" d="M0 0H1000V40Q832 12 590 82T0 62Z" />
-          <path fill="#14cde6" d="M0 0H1000V66Q803 108 520 55T0 97Z" />
+          <path fill="#91e9ff" d="M0 0H1000V40Q832 12 590 82T0 62Z" />
+          <path fill="#18bcf1" d="M0 0H1000V66Q803 108 520 55T0 97Z" />
           <path fill="white" d="M0 0H1000V26Q775 0 420 55T0 36Z" />
         </svg>
-      </div>
+      </div>}
     </section>
   );
 }

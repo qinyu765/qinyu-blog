@@ -3,7 +3,7 @@
 import React, { useDeferredValue, useMemo, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { Rss, Search, X, ArrowUpRight } from 'lucide-react';
+import { Rss, Search, X } from 'lucide-react';
 import Fuse from 'fuse.js';
 import type { BlogPost } from '@/types';
 import { blogPostPath } from '@/lib/content/routes';
@@ -44,12 +44,11 @@ export function BlogListClient({ posts }: { posts: BlogPost[] }) {
       <div className="record-heading">
         <h1>ARTICLES<span>.</span></h1>
         <div className="archive-actions">
-          {!expanded && <Link href="/blog?search=1"><Search size={17} />搜索</Link>}
           <a href={RSS_PATH} type="application/rss+xml"><Rss size={16} /> RSS</a>
         </div>
       </div>
       {expanded && (
-        <div className="archive-search">
+        <div className="archive-search" role="search">
           <Search size={20} />
           <input ref={searchInputRef} type="text" value={query} onChange={e => setQuery(e.target.value)}
             onKeyDown={e => { if (e.key === 'Escape' && !e.nativeEvent.isComposing) dismiss(); }}
@@ -57,7 +56,7 @@ export function BlogListClient({ posts }: { posts: BlogPost[] }) {
           <button type="button" onClick={dismiss} aria-label={query ? '清空搜索' : '关闭搜索'}><X /></button>
         </div>
       )}
-      <div className="archive-count" role="status">{text ? '搜索结果' : '全部文章'} / {filtered.length}</div>
+      {text && <div className="sr-only" role="status">找到 {filtered.length} 篇文章</div>}
       {filtered.length ? (
         <ol className="record-list">
           {filtered.map((post, i) => (
@@ -66,10 +65,9 @@ export function BlogListClient({ posts }: { posts: BlogPost[] }) {
                 <h2 className="archive-year">{post.date.slice(0, 4)}</h2>}
               <Link href={blogPostPath(post.id)}>
                 <b aria-hidden="true">{String(i + 1).padStart(2, '0')}</b>
-                <time>{post.date.slice(5).replace('.', '/')}</time>
+                <time dateTime={post.date.replaceAll('.', '-')}>{post.date.slice(5).replace('.', '/')}</time>
                 <div><strong>{post.title}</strong><p>{post.excerpt}</p></div>
                 <span>{post.category}</span>
-                <ArrowUpRight aria-hidden="true" />
               </Link>
             </li>
           ))}

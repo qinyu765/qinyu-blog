@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <defs><clipPath id="badge"><rect width="32" height="32" rx="7"/></clipPath></defs>
+  <g clip-path="url(#badge)">
+    <path fill="#07163e" d="M0 0h32v32H0z"/>
+    <path fill="#1246bc" d="M0 26 23 0h9v32H0z"/>
+    <path fill="#fff" d="M7 8h4v6h4V8h11v4h-7v3h5v4h-5v6h-4v-7h-4v7H7z"/>
+    <path fill="#4bfffe" d="M22 24h5l-3 4h-5z"/>
+  </g>
+</svg>

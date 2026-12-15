@@ -26,7 +26,7 @@ export const LayoutShell = ({ children }: LayoutShellProps) => {
               href={RSS_PATH}
               type="application/rss+xml"
               aria-label="RSS 订阅博客"
-              className="inline-flex items-center gap-2 py-2 text-p3cyan transition-colors duration-200 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-p3cyan focus-visible:ring-offset-2 focus-visible:ring-offset-p3dark"
+              className="footer-link"
             >
               <Rss size={18} aria-hidden="true" />
               <span className="font-display text-sm tracking-wider">RSS</span>
@@ -36,7 +36,7 @@ export const LayoutShell = ({ children }: LayoutShellProps) => {
               target="_blank"
               rel="noopener noreferrer"
               aria-label="访问 HF 的 GitHub 主页"
-              className="inline-flex items-center gap-2 py-2 text-p3cyan transition-colors duration-200 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-p3cyan focus-visible:ring-offset-2 focus-visible:ring-offset-p3dark"
+              className="footer-link"
             >
               <Github size={18} aria-hidden="true" />
               <span className="font-display text-sm tracking-wider">GITHUB</span>

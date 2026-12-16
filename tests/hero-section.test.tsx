@@ -15,10 +15,10 @@ test('首屏菜单和最新文章在静态 HTML 中可以直接访问', () => {
   assert.match(markup, /<h1/);
   assert.match(markup, /测试文章/);
   assert.match(markup, /dateTime="2026-08-10"/);
-  for (const path of ['/blog', '/topics', '#about', '#favorites', '#recent', '/blog/' + encodeURIComponent(entry.id)]) {
+  for (const path of ['/blog', '#about', '#favorites', '#recent', '/blog/' + encodeURIComponent(entry.id)]) {
     assert.ok(markup.includes('href="' + path + '"'), path);
   }
-  assert.doesNotMatch(markup, /暂停动画|重播开场|首页场景|画面来源|<select|<button/);
+  assert.doesNotMatch(markup, /暂停动画|重播开场|首页场景|画面来源|<select|<button|TOPICS|\/topics/);
   assert.match(markup, /data-hero-scene="loading"/);
   assert.doesNotMatch(markup, /\/images\/hero-scenes\/|<iframe|youtube/);
   assert.match(markup, /class="tide-water"/);

@@ -56,19 +56,10 @@ node scripts/optimize-images.mjs
 │   │   ├── not-found.tsx     # 404 页面
 │   │   ├── blog/
 │   │   │   ├── page.tsx      # 博客列表 SC
-│   │   │   ├── BlogListClient.tsx  # 博客列表 CC
+│   │   │   ├── BlogArchive.tsx
 │   │   │   └── [id]/
-│   │   │       ├── page.tsx         # 文章详情 SC + generateStaticParams
-│   │   │       └── BlogPostClient.tsx
-│   │   └── topics/
-│   │       ├── page.tsx
-│   │       ├── TopicListClient.tsx
-│   │       └── [topicSlug]/
-│   │           ├── page.tsx
-│   │           ├── TopicDetailClient.tsx
-│   │           └── [postSlug]/
-│   │               ├── page.tsx
-│   │               └── TopicPostClient.tsx
+│   │   │       └── page.tsx  # 文章详情 SC + generateStaticParams
+│   │   └── search-index.json/ # 按输入加载的公开文章索引
 │   │
 │   ├── components/           # 可复用组件
 │   │   ├── LayoutShell.tsx   # 全局布局壳（导航、背景）
@@ -101,7 +92,7 @@ node scripts/optimize-images.mjs
 │
 ├── content/              # 文章内容（Markdown）
 │   ├── posts/            # 独立博客文章
-│   └── topics/           # 系列专题
+│   └── topics/           # 已下线的专题原稿，只归档
 │
 ├── public/               # 静态资源
 ├── next.config.ts        # Next.js 配置（SSG export + unoptimized images）
@@ -122,11 +113,9 @@ node scripts/optimize-images.mjs
 | `/` | 首页（Server Component + HomeClient） |
 | `/blog` | 博客列表 |
 | `/blog/[id]` | 博客详情（generateStaticParams） |
-| `/topics` | 专题列表 |
-| `/topics/[topicSlug]` | 专题详情 |
-| `/topics/[topicSlug]/[postSlug]` | 专题文章 |
+| `/search-index.json` | 公开文章搜索索引 |
 
-导航项定义在 `LayoutShell.tsx`：HOME、BLOG、ABOUT（锚点）、FAVORITES（锚点）。
+导航项定义在 `LayoutChrome.tsx`：HOME、ARTICLES、ABOUT（锚点）、FAVORITES（锚点）。
 
 ---
 
@@ -170,7 +159,7 @@ Tailwind CSS 4 通过 `postcss.config.mjs` + `@tailwindcss/postcss` 构建。所
 
 ### 独立文章
 
-Markdown 文件存放于 `content/posts/` 和 `content/topics/`，统一由 `src/lib/content/` 使用 `gray-matter` + Zod 加载和校验。文件名即 URL slug（`my-post.md` → `/blog/my-post`）；无效 frontmatter 会直接阻止测试或构建，而不会被静默跳过。生产构建缓存解析结果，开发环境与 MCP 保持实时读取。
+公开文章存放于 `content/posts/`，由 `src/lib/content/` 使用 `gray-matter` + Zod 加载和校验。文件名即 URL slug（`my-post.md` → `/blog/my-post`）；无效 frontmatter 会直接阻止测试或构建，而不会被静默跳过。生产构建缓存解析结果，开发环境与 MCP 保持实时读取。
 
 **必需 frontmatter：**
 
@@ -187,9 +176,9 @@ tags: ["tag1", "tag2"]     # 可选
 
 文章按日期降序排列，通过 `loadBlogPosts()` 函数导出。
 
-### 系列专题
+### 专题原稿归档
 
-专题存放于 `content/topics/{topicSlug}/`，包含：
+专题不再生成公开路由，也不进入导航、搜索、RSS 或站点地图。原稿保留在 `content/topics/{topicSlug}/`，包含：
 - `index.md` — 专题元信息（slug / title / description）及可选介绍内容
 - `01-xxx.md`、`02-xxx.md` — 按序号排列的系列文章
 
@@ -244,7 +233,7 @@ tags: ["tag1", "tag2"]     # 可选
 | `react-best-practices` | `vercel-labs/agent-skills` | Vercel 工程团队的 React + Next.js 性能优化准则（40+ 规则，按影响力分级）：消除请求瀑布、Bundle 瘦身、Server/Client 组件划分、重渲染优化等。 |
 | `web-design-guidelines` | `vercel-labs/agent-skills` | Web 视觉与交互设计规范。契合本站 P3R 视觉风格的组件设计与打磨。 |
 | `web-performance` | `minorcell/minorcell-skills` | 面向本地代码层面的 Web 性能审查清单，适合本项目的静态导出、图片资源、字体加载、CLS 与 Core Web Vitals 优化。 |
-| `writing-blog` | `minorcell/minorcell-skills` | 面向博客写作与文章打磨的工作流，贴合 `content/posts/` / `content/topics/` 的 Markdown 内容生产。 |
+| `writing-blog` | `minorcell/minorcell-skills` | 面向博客写作与文章打磨的工作流，贴合 `content/posts/` 的 Markdown 内容生产。 |
 
 > 说明：旧的 `next-best-practices`（`vercel-labs/next-skills`）已被上游废弃，故不再使用；Next.js 官方 `next-cache-components-*` 面向 server 运行时，与本项目「纯静态导出（`output: 'export'`）」不匹配，未安装。
 >

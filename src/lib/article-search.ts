@@ -8,8 +8,7 @@ export function createArticleSearch(FuseClass: typeof Fuse, documents: SearchDoc
   const index = new FuseClass(documents, {
     keys: [
       { name: 'title', weight: 0.5 },
-      { name: 'excerpt', weight: 0.3 },
-      { name: 'category', weight: 0.1 },
+      { name: 'excerpt', weight: 0.4 },
       { name: 'tags', weight: 0.1 },
     ],
     threshold: 0.35,

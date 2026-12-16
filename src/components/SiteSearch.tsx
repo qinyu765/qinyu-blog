@@ -92,20 +92,14 @@ export function SiteSearch() {
         }}>
         <Search size={19} strokeWidth={2.3} aria-hidden="true" />
       </Link>
-      <dialog ref={dialog} id="site-search" className="site-search-dialog" aria-labelledby="site-search-title"
+      <dialog ref={dialog} id="site-search" className="site-search-dialog" aria-label="搜索文章"
         onClose={onClosed} onCancel={event => { if (composingRef.current) event.preventDefault(); }}
         onClick={event => { if (event.target === event.currentTarget) dialog.current?.close(); }}>
         <div className="site-search-panel">
-          <header className="site-search-head">
-            <h2 id="site-search-title"><span lang="en">SEARCH<span>.</span></span><span>搜索文章</span></h2>
-            <button type="button" aria-label="关闭搜索" onClick={() => dialog.current?.close()}>
-              <X size={21} aria-hidden="true" />
-            </button>
-          </header>
           <form className="site-search-field" role="search" onSubmit={event => event.preventDefault()}>
             <Search size={20} aria-hidden="true" />
             <input ref={input} type="text" enterKeyHint="search" value={value} aria-label="输入搜索关键词"
-              autoComplete="off" placeholder="标题、摘要或标签"
+              autoComplete="off" placeholder="&gt; SEARCH ARCHIVES..."
               onChange={event => setValue(event.target.value)}
               onCompositionStart={() => { composingRef.current = true; setComposing(true); }}
               onCompositionEnd={event => {
@@ -113,12 +107,12 @@ export function SiteSearch() {
                 setValue(event.currentTarget.value);
                 setComposing(false);
               }} />
-            {value && <button type="button" aria-label="清空搜索" onClick={() => {
+            <button type="button" aria-label={value ? '清空搜索' : '关闭搜索'} onClick={() => {
+              if (!value) { dialog.current?.close(); return; }
               setValue(''); input.current?.focus();
-            }}><X size={18} aria-hidden="true" /></button>}
+            }}><X size={19} aria-hidden="true" /></button>
           </form>
           <div className="site-search-scroll" aria-busy={Boolean(query && !composing && !hasResults && !failed)}>
-            {!value && <p className="site-search-state">输入关键词查找文章。</p>}
             {!composing && query && !hasResults && !failed && <p role="status" className="site-search-state">正在准备搜索结果…</p>}
             {!composing && query && !engine && failed && <p className="site-search-state" role="status">
               搜索资料未加载。 <button type="button" onClick={() => setRetry(attempt => attempt + 1)}>重试</button>

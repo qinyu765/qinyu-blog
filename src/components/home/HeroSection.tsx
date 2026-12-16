@@ -10,7 +10,6 @@ import { HeroSceneArt } from '@/components/home/HeroSceneArt';
 
 const entries = [
   ['/blog', 'ARTICLES', '文章'],
-  ['/topics', 'TOPICS', '专题'],
   ['#about', 'ABOUT', '关于我'],
   ['#favorites', 'FAVORITES', '收藏'],
 ] as const;

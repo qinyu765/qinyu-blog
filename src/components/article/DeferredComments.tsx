@@ -50,7 +50,7 @@ export const DeferredComments = ({ term }: DeferredCommentsProps) => {
 
   return (
     <div className="mt-12" ref={sentinelRef}>
-      <div className="border border-white/10 p-6 min-h-24" key={term}>
+      <div className="reader-comments border p-6 min-h-24" key={term}>
         {shouldLoad ? <GiscusWidget term={term} /> : null}
       </div>
     </div>

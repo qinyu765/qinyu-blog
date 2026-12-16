@@ -37,13 +37,13 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
   };
 
   return (
-    <div className="markdown-content text-p3white text-base">
+    <div className="markdown-content text-base">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{
           h1: ({ node: _node, ...props }) => (
             <h1
-              className="text-4xl md:text-5xl font-display font-bold italic text-p3cyan mb-6 mt-8 border-b-2 border-white/20 pb-4"
+              className="text-4xl md:text-5xl font-display font-bold italic mb-6 mt-8 border-b-2 pb-4"
               {...props}
             />
           ),
@@ -54,7 +54,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
                 <div className="w-2 h-8 shrink-0 bg-p3blue transform -skew-x-12" />
                 <h2
                   id={id}
-                  className="text-2xl font-bold text-white uppercase tracking-wider scroll-mt-24"
+                  className="text-2xl font-bold uppercase tracking-wider scroll-mt-24"
                   {...props}
                 >{children}</h2>
               </div>
@@ -67,18 +67,18 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
                 <div className="w-1 h-6 shrink-0 bg-p3mid transform -skew-x-12" />
                 <h3
                   id={id}
-                  className="text-xl font-bold text-white/90 uppercase tracking-wide scroll-mt-24"
+                  className="text-xl font-bold uppercase tracking-wide scroll-mt-24"
                   {...props}
                 >{children}</h3>
               </div>
             );
           },
-          h4: ({ node: _node, ...props }) => <h4 className="mt-6 mb-3 text-lg font-bold text-white" {...props} />,
-          h5: ({ node: _node, ...props }) => <h5 className="mt-5 mb-2 text-base font-bold text-white" {...props} />,
-          h6: ({ node: _node, ...props }) => <h6 className="mt-4 mb-2 text-sm font-bold text-p3mid" {...props} />,
-          strong: ({ node: _node, ...props }) => <strong className="font-semibold underline decoration-wavy decoration-p3cyan decoration-2 underline-offset-4" {...props} />,
-          hr: ({ node: _node, ...props }) => <hr className="my-8 border-white/20" {...props} />,
-          ol: ({ node: _node, ...props }) => <ol className="list-decimal list-outside ml-6 mb-6 space-y-2 marker:text-p3cyan" {...props} />,
+          h4: ({ node: _node, ...props }) => <h4 className="mt-6 mb-3 text-lg font-bold" {...props} />,
+          h5: ({ node: _node, ...props }) => <h5 className="mt-5 mb-2 text-base font-bold" {...props} />,
+          h6: ({ node: _node, ...props }) => <h6 className="mt-4 mb-2 text-sm font-bold" {...props} />,
+          strong: ({ node: _node, ...props }) => <strong className="font-semibold underline decoration-wavy decoration-2 underline-offset-4" {...props} />,
+          hr: ({ node: _node, ...props }) => <hr className="my-8" {...props} />,
+          ol: ({ node: _node, ...props }) => <ol className="list-decimal list-outside ml-6 mb-6 space-y-2" {...props} />,
           p: ({ node: _node, ...props }) => (
             <p
               className="leading-loose mb-4"
@@ -94,7 +94,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
           li: ({ node: _node, ...props }) => <li className="pl-2" {...props} />,
           blockquote: ({ node: _node, ...props }) => (
             <blockquote
-              className="border-l-4 border-p3blue bg-p3blue/10 p-4 my-6 text-p3mid text-sm"
+              className="border-l-4 p-4 my-6 text-sm"
               {...props}
             />
           ),
@@ -105,7 +105,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
                 href={href}
                 target={isExternal ? "_blank" : undefined}
                 rel={isExternal ? "noopener noreferrer" : undefined}
-                className="text-p3cyan font-semibold underline decoration-p3cyan/40 underline-offset-4 transition-colors duration-200 hover:text-white hover:decoration-white focus-visible:outline-2 focus-visible:outline-p3cyan"
+                className="markdown-link font-semibold underline underline-offset-4 transition-colors duration-200"
                 {...props}
               >
                 {children}
@@ -134,14 +134,14 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
             }
             if (String(children).includes("\n")) {
               return (
-                <pre className="bg-p3dark p-4 border-l-4 border-p3cyan border border-white/10 overflow-x-auto my-6 text-sm">
-                  <code className="text-white" {...props}>{children}</code>
+                <pre className="markdown-code-frame p-4 border-l-4 border overflow-x-auto my-6 text-sm">
+                  <code {...props}>{children}</code>
                 </pre>
               );
             }
             return (
               <code
-                className="bg-p3dark/60 text-p3cyan font-mono px-2 py-1 text-sm break-all"
+                className="markdown-inline-code font-mono px-2 py-1 text-sm break-all"
                 {...props}
               >
                 {children}
@@ -152,23 +152,23 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
           table: ({ node: _node, ...props }) => (
             <div className="overflow-x-auto my-6">
               <table
-                className="w-full border-collapse border border-white/20 text-sm"
+                className="w-full border-collapse border text-sm"
                 {...props}
               />
             </div>
           ),
           thead: ({ node: _node, ...props }) => (
-            <thead className="bg-p3blue/30" {...props} />
+            <thead {...props} />
           ),
           th: ({ node: _node, ...props }) => (
             <th
-              className="border border-white/20 px-4 py-2 text-left text-white font-bold uppercase tracking-wider"
+              className="border px-4 py-2 text-left font-bold uppercase tracking-wider"
               {...props}
             />
           ),
           td: ({ node: _node, ...props }) => (
             <td
-              className="border border-white/20 px-4 py-2 text-p3white"
+              className="border px-4 py-2"
               {...props}
             />
           ),

@@ -3,10 +3,10 @@ import Link from 'next/link';
 export default function NotFound() {
   return (
     <div className="flex flex-col items-center justify-center min-h-[60vh] animate-in fade-in duration-700">
-      <h1 className="text-7xl md:text-9xl font-display font-black italic tracking-tighter text-transparent bg-clip-text bg-gradient-to-b from-white to-p3mid pr-10">
+      <h1 className="text-7xl md:text-9xl font-display font-black italic tracking-tighter static-message-title pr-10">
         404
       </h1>
-      <p className="mt-4 text-xl text-p3cyan font-light tracking-widest">
+      <p className="mt-4 static-message-label text-xl font-light tracking-widest">
         TARGET NOT FOUND
       </p>
       <Link

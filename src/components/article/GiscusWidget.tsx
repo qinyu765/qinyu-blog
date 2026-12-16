@@ -1,12 +1,14 @@
 'use client';
 
 import Giscus from '@giscus/react';
+import { useSiteTheme } from '@/components/SiteThemeToggle';
 
 interface GiscusWidgetProps {
   term: string;
 }
 
 export default function GiscusWidget({ term }: GiscusWidgetProps) {
+  const theme = useSiteTheme();
   return (
     <Giscus
       repo={process.env.NEXT_PUBLIC_GISCUS_REPO as `${string}/${string}`}
@@ -18,7 +20,7 @@ export default function GiscusWidget({ term }: GiscusWidgetProps) {
       reactionsEnabled="1"
       emitMetadata="0"
       inputPosition="top"
-      theme="dark_dimmed"
+      theme={theme === 'light' ? 'light' : 'dark_dimmed'}
       lang="zh-CN"
     />
   );

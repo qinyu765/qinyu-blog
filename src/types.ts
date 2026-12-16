@@ -1,3 +1,4 @@
+import type { BlogPost } from '@/lib/content';
 import React from 'react';
 
 export type {
@@ -14,3 +15,5 @@ export interface NavItem {
   path: string;
   icon?: React.ReactNode;
 }
+
+export type HomePostSummary = Pick<BlogPost, 'id' | 'date' | 'title' | 'category'>;

@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { Menu, Search, X } from 'lucide-react';
+import { ArrowUpRight, Menu, X } from 'lucide-react';
+import { SiteSearch } from '@/components/SiteSearch';
 import { useHomeEntry } from '@/components/providers/HomeEntryProvider';
 import { getHomeNavigationIntent, getHomeSectionFromHash } from '@/lib/home-entry';
 
@@ -79,13 +80,6 @@ export function LayoutChrome() {
   const section = pendingHomeSection ?? landing;
   const inHero = onHome && section === 'hero';
 
-  useEffect(() => {
-    const desktop = window.matchMedia('(min-width:741px)');
-    const closeOnDesktop = () => { if (desktop.matches) dialog.current?.close(); };
-    desktop.addEventListener('change', closeOnDesktop);
-    return () => desktop.removeEventListener('change', closeOnDesktop);
-  }, []);
-
   function onNavigate(event: React.MouseEvent<HTMLAnchorElement>, href: string) {
     const intent = getHomeNavigationIntent({ pathname, href, activation: event });
     if (intent === 'fresh' || intent === 'returning') {
@@ -100,6 +94,10 @@ export function LayoutChrome() {
       prepareHomeSection(intent);
     }
     dialog.current?.close();
+  }
+
+  function clearPressed(event: React.PointerEvent<HTMLAnchorElement>) {
+    event.currentTarget.removeAttribute('data-pressed');
   }
 
   function current(href: string): 'location' | 'page' | undefined {
@@ -123,10 +121,10 @@ export function LayoutChrome() {
           ))}
         </nav>
         <div className="tide-tools">
-          <Link href="/blog?search=1" aria-label="搜索文章" title="搜索文章"><Search size={19} strokeWidth={2.3} /></Link>
+          <SiteSearch />
           <button type="button" aria-label="打开菜单" aria-expanded={expanded} aria-controls="site-menu"
             onClick={() => { if (dialog.current) { dialog.current.showModal(); setExpanded(true); } }}>
-            <Menu size={22} strokeWidth={2.3} />
+            <span lang="en">MENU</span><Menu size={22} strokeWidth={2.3} aria-hidden="true" />
           </button>
         </div>
       </header>
@@ -134,13 +132,17 @@ export function LayoutChrome() {
         aria-label="网站菜单" onClick={e => { if (e.target === e.currentTarget) dialog.current?.close(); }}>
         <div className="tide-panel">
           <div className="tide-panel-head">
-            <span>NAVIGATION</span>
-            <button type="button" aria-label="关闭菜单" onClick={() => dialog.current?.close()}><X size={19} /></button>
+            <span lang="en">NAVIGATION<span>.</span></span>
+            <button type="button" aria-label="关闭菜单" onClick={() => dialog.current?.close()}><X size={21} aria-hidden="true" /></button>
           </div>
           <nav aria-label="所有页面">
             {pages.map(([href, label, zh]) => (
-              <Link key={href} href={href} onClick={event => onNavigate(event, href)} aria-current={current(href)}>
-                <strong>{label}</strong><span>{zh}</span>
+              <Link key={href} href={href} onClick={event => onNavigate(event, href)} aria-current={current(href)}
+                onPointerDown={event => {
+                  if (event.pointerType !== 'mouse') event.currentTarget.setAttribute('data-pressed', '');
+                }}
+                onPointerUp={clearPressed} onPointerCancel={clearPressed} onPointerLeave={clearPressed}>
+                <strong>{label}</strong><span>{zh}</span><ArrowUpRight size={21} aria-hidden="true" />
               </Link>
             ))}
           </nav>

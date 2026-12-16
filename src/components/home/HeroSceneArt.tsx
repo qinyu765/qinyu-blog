@@ -3,8 +3,8 @@ import type { HeroScene } from '@/lib/hero-scenes';
 type SceneArtProps = { scene: HeroScene; onReady: () => void };
 
 const bits = [
-  [66, 22, 17, 9], [78, 28, 10, 11], [89, 57, 18, 8],
-  [80, 79, 8, 7], [57, 82, 12, 10], [94, 70, 7, 11],
+  [66, 22, 17], [78, 28, 10], [89, 57, 18],
+  [80, 79, 8], [57, 82, 12], [94, 70, 7],
 ];
 
 export function HeroSceneArt({ scene, onReady }: SceneArtProps) {
@@ -34,14 +34,14 @@ export function HeroSceneArt({ scene, onReady }: SceneArtProps) {
         </svg>
       ) : (
         <picture key={scene.id}>
-          {'mobileSrc' in scene && <source media="(max-width: 740px)" srcSet={scene.mobileSrc} />}
+          {'mobileSrc' in scene && <source media="(max-width: 740px), (max-aspect-ratio: 4/5)" srcSet={scene.mobileSrc} />}
           <img src={scene.src} alt="" fetchPriority="high" decoding="async" onLoad={onReady} onError={onReady} />
         </picture>
       )}
       {scene.id === 'hall' && (
         <div className="hero-scene-bits">
-          {bits.map(([left, top, width, speed], i) => (
-            <i key={i} style={{ left: left + '%', top: top + '%', width, animationDuration: speed + 's', animationDelay: -i * 1.1 + 's' }} />
+          {bits.map(([left, top, width], i) => (
+            <i key={i} style={{ left: left + '%', top: top + '%', width, animationDuration: 3 + (i % 4) * .24 + 's', animationDelay: i * .15 + 's' }} />
           ))}
         </div>
       )}

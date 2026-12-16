@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useLayoutEffect } from 'react';
-import { BlogPost } from '@/types';
+import type { HomePostSummary } from '@/types';
 import { CategoryGroup } from '@/lib/favorites';
 import {
   getHomeSectionFromHash,
@@ -14,7 +14,7 @@ import { AboutSection } from '@/components/home/AboutSection';
 import { FavoritesSection } from '@/components/home/FavoritesSection';
 
 interface HomeClientProps {
-  posts: BlogPost[];
+  posts: HomePostSummary[];
   favorites: CategoryGroup[];
 }
 

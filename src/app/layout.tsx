@@ -1,11 +1,14 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import './reload.css';
 import './hero-scenes.css';
+import './search.css';
 import { HomeEntryProvider } from '@/components/providers/HomeEntryProvider';
 import { BackgroundEffect } from '@/components/ui/BackgroundEffect';
 import { websiteJsonLd, personJsonLd } from '@/lib/structured-data';
 import { RSS_PATH, SITE_DESCRIPTION, SITE_NAME, SITE_URL, absoluteUrl } from '@/lib/site';
+
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover' };
 
 export const metadata: Metadata = {
   title: {

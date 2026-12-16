@@ -34,7 +34,7 @@ export function HeroSceneArt({ scene, onReady }: SceneArtProps) {
         </svg>
       ) : (
         <picture key={scene.id}>
-          {'mobileSrc' in scene && <source media="(max-width: 740px)" srcSet={scene.mobileSrc} />}
+          {'mobileSrc' in scene && <source media="(max-width: 740px), (max-aspect-ratio: 4/5)" srcSet={scene.mobileSrc} />}
           <img src={scene.src} alt="" fetchPriority="high" decoding="async" onLoad={onReady} onError={onReady} />
         </picture>
       )}

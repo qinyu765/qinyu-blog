@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowDown, ArrowUpRight, ChevronDown, Pause, Play, RotateCcw, Shuffle } from 'lucide-react';
-import type { BlogPost } from '@/types';
+import type { HomePostSummary } from '@/types';
 import { blogPostPath } from '@/lib/content/routes';
 import { HERO_SCENES, isHeroSceneId, loadHeroScene, rememberHeroScene, type HeroSceneId } from '@/lib/hero-scenes';
 import { HeroSceneArt } from '@/components/home/HeroSceneArt';
@@ -35,7 +35,9 @@ function Surface() {
 }
 
 function Water({ id }: { id: HeroSceneId | null }) {
-  const surfaced = id === 'drift' || id === 'shard' || id === null;
+  if (id === 'train') return null;
+  if (id === null) return <div aria-hidden="true" className="tide-water" />;
+  const surfaced = id === 'drift' || id === 'shard';
   return (
     <div aria-hidden="true" className="tide-water">
       {surfaced && <Surface />}
@@ -59,7 +61,7 @@ function Water({ id }: { id: HeroSceneId | null }) {
   );
 }
 
-export function HeroSection({ latestPost }: { latestPost: BlogPost }) {
+export function HeroSection({ latestPost }: { latestPost: HomePostSummary }) {
   const [choice, setChoice] = useState(0);
   const [paused, setPaused] = useState(false);
   const [replay, setReplay] = useState(0);

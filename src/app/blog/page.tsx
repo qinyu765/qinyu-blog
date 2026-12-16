@@ -1,7 +1,6 @@
-import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { loadBlogPosts } from '@/lib/blog-loader';
-import { BlogListClient } from './BlogListClient';
+import { BlogArchive } from './BlogArchive';
 
 export const metadata: Metadata = {
   title: 'Blog',
@@ -10,9 +9,5 @@ export const metadata: Metadata = {
 
 export default function BlogPage() {
   const posts = loadBlogPosts();
-  return (
-    <Suspense>
-      <BlogListClient posts={posts} />
-    </Suspense>
-  );
+  return <BlogArchive posts={posts} />;
 }

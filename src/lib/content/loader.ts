@@ -23,6 +23,7 @@ export class ContentValidationError extends Error {
 export interface LoadContentOptions {
   contentDir?: string;
   cache?: boolean;
+  includeArchivedTopics?: boolean;
 }
 
 interface ParsedMarkdown {
@@ -182,19 +183,22 @@ function validateUniqueRoutes(catalog: ContentCatalog, issues: ContentValidation
 export function loadContentCatalog(options: LoadContentOptions = {}): ContentCatalog {
   const contentDir = path.resolve(options.contentDir ?? path.join(process.cwd(), 'content'));
   const useCache = options.cache ?? process.env.NODE_ENV === 'production';
-  const cached = useCache ? catalogCache.get(contentDir) : undefined;
+  const includeArchivedTopics = options.includeArchivedTopics === true;
+  const cacheKey = (includeArchivedTopics ? 'archive:' : 'published:') + contentDir;
+  const cached = useCache ? catalogCache.get(cacheKey) : undefined;
   if (cached) return cached;
 
   const issues: ContentValidationIssue[] = [];
   const catalog: ContentCatalog = {
     posts: loadBlogPosts(path.join(contentDir, 'posts'), issues),
-    topics: loadTopics(path.join(contentDir, 'topics'), issues),
+    // 专题原稿仍保存在仓库，只供明确请求归档读取的工具使用。
+    topics: includeArchivedTopics ? loadTopics(path.join(contentDir, 'topics'), issues) : [],
   };
 
   validateUniqueRoutes(catalog, issues);
   if (issues.length > 0) throw new ContentValidationError(issues);
 
-  if (useCache) catalogCache.set(contentDir, catalog);
+  if (useCache) catalogCache.set(cacheKey, catalog);
   return catalog;
 }
 

@@ -1,10 +1,6 @@
 import { loadContentCatalog } from '@/lib/content';
-import type { BlogPost, Topic } from '@/types';
+import type { BlogPost } from '@/types';
 
 export function loadBlogPosts(): BlogPost[] {
   return loadContentCatalog().posts;
-}
-
-export function loadTopics(): Topic[] {
-  return loadContentCatalog().topics;
 }

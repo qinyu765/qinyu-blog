@@ -29,8 +29,8 @@ export const ArticleView = ({
 
       <article>
         <div className="reader-actions">
-          <Link href={backLink.to} className="topic-back">
-            <ChevronLeft size={17} aria-hidden="true" />
+          <Link href={backLink.to} className="reader-back">
+            <span className="reader-back-key" aria-hidden="true"><ChevronLeft size={17} /></span>
             <span>{backLink.label}</span>
           </Link>
           <ShareButton title={post.title} />
@@ -38,7 +38,6 @@ export const ArticleView = ({
 
         <header className="reader-title">
           <div className="reader-meta">
-            <b>{post.category}</b>
             <time dateTime={post.date.replaceAll('.', '-')}>{post.date}</time>
             <span>{readingTime} MIN READ</span>
           </div>

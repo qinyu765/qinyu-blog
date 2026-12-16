@@ -16,4 +16,4 @@ export interface NavItem {
   icon?: React.ReactNode;
 }
 
-export type HomePostSummary = Pick<BlogPost, 'id' | 'date' | 'title' | 'category'>;
+export type HomePostSummary = Pick<BlogPost, 'id' | 'date' | 'title'>;

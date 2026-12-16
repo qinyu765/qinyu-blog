@@ -117,7 +117,7 @@ test('跨路由只在桌面动态月亮离开首页或返回首页时切换', ()
   assert.equal(resolveOrbRouteTransition({
     ...routeContext,
     previousPathname: '/blog',
-    pathname: '/topics',
+    pathname: '/blog',
   }), 'none');
   assert.equal(resolveOrbRouteTransition({
     ...routeContext,

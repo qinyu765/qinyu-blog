@@ -11,7 +11,6 @@ import { getHomeNavigationIntent, getHomeSectionFromHash } from '@/lib/home-entr
 const pages = [
   ['/', 'HOME', '主页'],
   ['/blog', 'ARTICLES', '文章'],
-  ['/topics', 'TOPICS', '专题'],
   ['/#about', 'ABOUT', '关于我'],
   ['/#favorites', 'FAVORITES', '收藏'],
 ] as const;
@@ -124,7 +123,7 @@ export function LayoutChrome() {
           <SiteSearch />
           <button type="button" aria-label="打开菜单" aria-expanded={expanded} aria-controls="site-menu"
             onClick={() => { if (dialog.current) { dialog.current.showModal(); setExpanded(true); } }}>
-            <span lang="en">MENU</span><Menu size={22} strokeWidth={2.3} aria-hidden="true" />
+            <Menu size={22} strokeWidth={2.3} aria-hidden="true" />
           </button>
         </div>
       </header>
@@ -132,7 +131,6 @@ export function LayoutChrome() {
         aria-label="网站菜单" onClick={e => { if (e.target === e.currentTarget) dialog.current?.close(); }}>
         <div className="tide-panel">
           <div className="tide-panel-head">
-            <span lang="en">NAVIGATION<span>.</span></span>
             <button type="button" aria-label="关闭菜单" onClick={() => dialog.current?.close()}><X size={21} aria-hidden="true" /></button>
           </div>
           <nav aria-label="所有页面">

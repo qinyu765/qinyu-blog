@@ -40,7 +40,6 @@ export interface ContentCatalog {
 }
 
 export interface RoutableArticle {
-  kind: 'blog' | 'topic';
   id: string;
   title: string;
   date: string;

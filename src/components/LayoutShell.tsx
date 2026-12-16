@@ -9,7 +9,7 @@ interface LayoutShellProps {
 
 export const LayoutShell = ({ children }: LayoutShellProps) => {
   return (
-    <div className="relative z-10 min-h-screen overflow-x-hidden font-body text-white selection:bg-p3cyan selection:text-black">
+    <div className="relative z-10 min-h-screen overflow-x-hidden font-body">
       <Suspense>
         <LayoutChrome />
       </Suspense>
@@ -17,8 +17,8 @@ export const LayoutShell = ({ children }: LayoutShellProps) => {
         {children}
       </main>
       <footer className="site-footer relative z-10 w-full max-w-7xl mx-auto">
-        <div className="flex flex-col gap-4 border-t border-white/10 pt-5 sm:flex-row sm:items-center sm:justify-between">
-          <span className="font-mono text-xs uppercase tracking-[0.28em] text-p3mid">
+        <div className="flex flex-col gap-4 site-footer-line border-t pt-5 sm:flex-row sm:items-center sm:justify-between">
+          <span className="font-mono text-xs uppercase tracking-[0.28em] site-footer-label">
             HF&apos;S BLOG // CONNECT
           </span>
           <div className="flex items-center gap-6">

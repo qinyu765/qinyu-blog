@@ -2,10 +2,10 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowDown, ArrowUpRight, ChevronDown, Pause, Play, RotateCcw, Shuffle } from 'lucide-react';
+import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import type { HomePostSummary } from '@/types';
 import { blogPostPath } from '@/lib/content/routes';
-import { HERO_SCENES, isHeroSceneId, loadHeroScene, rememberHeroScene, type HeroSceneId } from '@/lib/hero-scenes';
+import { HERO_SCENES, loadHeroScene, type HeroSceneId } from '@/lib/hero-scenes';
 import { HeroSceneArt } from '@/components/home/HeroSceneArt';
 
 const entries = [
@@ -52,8 +52,8 @@ function Water({ id }: { id: HeroSceneId | null }) {
             left: ((i * 47 + 9) % 101) + '%',
             top: ((i * 31 + 7) % 98) + '%',
             width: (i % 7 === 0 ? 20 : 3 + i % 9) + 'px',
-            animationDelay: -(i * 1.7) + 's',
-            animationDuration: 6 + (i % 8) + 's',
+            animationDelay: (i % 6) * .1 + 's',
+            animationDuration: 3.2 + (i % 5) * .24 + 's',
           }} />
         ))}
       </div>
@@ -63,11 +63,9 @@ function Water({ id }: { id: HeroSceneId | null }) {
 
 export function HeroSection({ latestPost }: { latestPost: HomePostSummary }) {
   const [choice, setChoice] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [replay, setReplay] = useState(0);
   const [active, setActive] = useState<HeroSceneId | null>(null);
   const [opening, setOpening] = useState(false);
-  const [loaded, setLoaded] = useState<HeroSceneId | null>(null);
+  const [introReady, setIntroReady] = useState(false);
   const sceneInitialized = useRef(false);
   const current = HERO_SCENES.find(item => item.id === active);
 
@@ -76,22 +74,15 @@ export function HeroSection({ latestPost }: { latestPost: HomePostSummary }) {
     sceneInitialized.current = true;
     const restored = loadHeroScene();
     setActive(restored.id);
-    setOpening(restored.first && window.location.hash.length === 0);
+    setOpening(restored.first && !window.location.hash && !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   }, []);
 
-  function changeScene(value: string) {
-    if (!isHeroSceneId(value) || value === active) return;
-    rememberHeroScene(value);
-    setActive(value);
-    setLoaded(null);
-    setOpening(false);
-  }
-
-  function replayScene() {
-    setPaused(false);
-    setOpening(true);
-    setReplay(cycle => cycle + 1);
-  }
+  useEffect(() => {
+    if (!opening || introReady) return;
+    // 即使首图网络缓慢，也不让开场遮罩长时间盖住内容。
+    const timeout = window.setTimeout(() => setIntroReady(true), 950);
+    return () => window.clearTimeout(timeout);
+  }, [opening, introReady]);
 
   const scene = useRef<HTMLElement>(null);
   const menu = useRef<HTMLElement>(null);
@@ -100,16 +91,6 @@ export function HeroSection({ latestPost }: { latestPost: HomePostSummary }) {
     const root = scene.current;
     if (!root) return;
 
-    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const observer = new IntersectionObserver(([entry]) => {
-      root.toggleAttribute('data-offscreen', !entry.isIntersecting);
-    });
-    observer.observe(root);
-    const onPointer = (event: PointerEvent) => {
-      if (preference.matches || event.pointerType !== 'mouse' || paused) return;
-      root.style.setProperty('--drift-x', (event.clientX / window.innerWidth - 0.5) * 28 + 'px');
-      root.style.setProperty('--drift-y', (event.clientY / window.innerHeight - 0.5) * 20 + 'px');
-    };
     const handleKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey ||
           window.scrollY > root.clientHeight * 0.25 || document.querySelector('dialog[open]')) return;
@@ -125,19 +106,16 @@ export function HeroSection({ latestPost }: { latestPost: HomePostSummary }) {
         links[choice].click();
       }
     };
-    root.addEventListener('pointermove', onPointer);
     window.addEventListener('keydown', handleKey);
     return () => {
-      observer.disconnect();
-      root.removeEventListener('pointermove', onPointer);
       window.removeEventListener('keydown', handleKey);
     };
-  }, [choice, paused]);
+  }, [choice]);
 
   return (
-    <section ref={scene} className="tide" aria-label="HF 的博客" data-home-orb-trigger="true" data-paused={paused} data-hero-scene={active ?? 'loading'}>
-      <Water key={'water-' + replay} id={active} />
-      {current && <HeroSceneArt key={current.id + ':' + replay} scene={current} onReady={() => setLoaded(current.id)} />}
+    <section ref={scene} className="tide" aria-label="HF 的博客" data-home-orb-trigger="true" data-hero-scene={active ?? 'loading'}>
+      <Water id={active} />
+      {current && <HeroSceneArt scene={current} onReady={() => setIntroReady(true)} />}
       <div className="tide-type">
         <h1 aria-label="HF's Blog">
           <span>HF<span className="tide-quote">’</span>S</span>
@@ -152,30 +130,14 @@ export function HeroSection({ latestPost }: { latestPost: HomePostSummary }) {
           ))}
         </nav>
       </div>
-      <label className="hero-scene-picker">
-        <Shuffle size={14} aria-hidden="true" />
-        <select aria-label="首页场景" value={active ?? ''} onChange={event => changeScene(event.target.value)} disabled={!active}>
-          <option value="" disabled>场景</option>
-          {HERO_SCENES.map(option => <option key={option.id} value={option.id}>{option.title}</option>)}
-        </select>
-        <ChevronDown size={14} aria-hidden="true" />
-      </label>
-      <Link className="hero-scene-credit" href="/about-media" aria-label="首页画面来源">画面来源</Link>
       <Link className="tide-feature" href={blogPostPath(latestPost.id)}>
         <b>LATEST</b><time dateTime={latestPost.date.replaceAll('.', '-')}>{latestPost.date}</time>
         <strong>{latestPost.title}</strong>
         <ArrowUpRight size={19} aria-hidden="true" />
       </Link>
       <a href="#recent" className="tide-scroll" aria-label="向下查看近期文章">SCROLL <ArrowDown size={17} /></a>
-      <div className="tide-controls">
-        <button type="button" aria-label="重播开场" title="重播开场" disabled={!active} onClick={replayScene}>
-          <RotateCcw size={17} />
-        </button>
-        <button type="button" aria-label={paused ? '继续动画' : '暂停动画'} title={paused ? '继续动画' : '暂停动画'} onClick={() => setPaused(!paused)}>
-          {paused ? <Play size={17} /> : <Pause size={17} />}
-        </button>
-      </div>
-      {opening && <div key={replay} className="tide-intro" data-ready={active === loaded && active !== null} aria-hidden="true">
+      {opening && <div className="tide-intro" data-ready={introReady} aria-hidden="true"
+        onAnimationEnd={event => { if (event.target === event.currentTarget && introReady) setOpening(false); }}>
         <div><em lang="en">JUST WAIT</em><span>只需等待</span></div>
         <svg viewBox="0 0 1000 120" preserveAspectRatio="none">
           <path fill="#91e9ff" d="M0 0H1000V40Q832 12 590 82T0 62Z" />

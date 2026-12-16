@@ -31,13 +31,13 @@ export const ShareButton = ({ title }: ShareButtonProps) => {
     <div className="relative">
       <button
         onClick={handleShare}
-        className="text-white/60 hover:text-white transition-colors"
+        className="reader-share transition-colors"
         aria-label="Share this post"
       >
         <Share2 size={20} />
       </button>
       {shareMsg && (
-        <span className="absolute -bottom-8 right-0 text-xs text-p3cyan whitespace-nowrap">
+        <span className="absolute -bottom-8 right-0 reader-notice text-xs whitespace-nowrap">
           {shareMsg}
         </span>
       )}

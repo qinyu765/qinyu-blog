@@ -47,12 +47,12 @@ export const HomeClient: React.FC<HomeClientProps> = ({ posts, favorites }) => {
   if (!posts.length) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] animate-in fade-in duration-700">
-        <h1 className="text-5xl sm:text-7xl md:text-9xl font-display font-black italic tracking-tighter text-transparent bg-clip-text bg-gradient-to-b from-white to-p3mid">
+        <h1 className="text-5xl sm:text-7xl md:text-9xl font-display font-black italic tracking-tighter static-message-title">
           HF&rsquo;S
           <br />
           BLOG
         </h1>
-        <p className="mt-8 text-xl text-p3cyan font-light tracking-widest">
+        <p className="mt-8 static-message-label text-xl font-light tracking-widest">
           No records found in the archive.
         </p>
       </div>

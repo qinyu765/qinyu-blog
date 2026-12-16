@@ -1,0 +1,223 @@
+/* 深海是默认主题；晴潮用自己的纸面、钴蓝层次与日光，不反色原画。 */
+:root {
+  color-scheme:dark;
+  --site-page:#081329;
+  --site-fg:#f5f8ff;
+  --site-soft:#b5c3da;
+  --site-subtle:#92a7c6;
+  --site-prose:#e4f2ff;
+  --site-link:#5ee0fb;
+  --site-link-hover:#fff;
+  --site-focus:#51defa;
+  --site-line:#a9c2f337;
+  --site-line-strong:#90aff753;
+  --site-surface:#0b162cd9;
+  --site-title-surface:#0d19318a;
+  --site-card:linear-gradient(103deg,#111f3d,#0c172ed4);
+  --site-hover:#2b56aa2b;
+  --site-hover-solid:#132449;
+  --site-heading-shadow:#204da9;
+  --site-chrome:linear-gradient(180deg,#081329fa 65%,#08132900);
+  --site-chip:#111f42;
+  --site-chip-hover:#1e3260;
+  --site-nav-active:#162849;
+  --site-nav-hover:#172541;
+  --site-dialog-dim:#020d25b8;
+  --site-menu-dim:#01091e86;
+  --site-menu-surface:linear-gradient(145deg,#1057cd 0%,#0735bd 43%,#07165d 93%);
+  --site-menu-fg:#f5f8ff;
+  --site-menu-note:#dfefff;
+  --site-menu-icon:#a4e5ff;
+  --site-menu-kicker:#68eaff;
+  --site-menu-active:#132f869f;
+  --site-menu-mark:#7eebff;
+  --site-menu-hit:#f5f8ff;
+  --site-menu-hit-fg:#071127;
+  --site-menu-hit-note:#153e84;
+  --site-menu-close:#10276d;
+  --site-menu-close-hit:#1b3d9e;
+  --site-search-surface:linear-gradient(155deg,#132a57,#0c172e 58%);
+  --site-search-input:#06152e;
+  --site-search-shadow:#030a1dc9;
+  --site-toggle-bg:#101e3a;
+  --site-toggle-fg:#fef6ad;
+  --site-toggle-line:#547dc3;
+  --site-toggle-shadow:#01092bb3;
+  --site-code-bg:#11233b;
+  --site-notice:#51defa;
+}
+:root[data-theme=light] {
+  color-scheme:light;
+  --site-page:#eff8ff;
+  --site-fg:#122950;
+  --site-soft:#3b547a;
+  --site-subtle:#456287;
+  --site-prose:#263d63;
+  --site-link:#1446b4;
+  --site-link-hover:#072571;
+  --site-focus:#174fc3;
+  --site-line:#a3bde5;
+  --site-line-strong:#799ed7;
+  --site-surface:#fbfdff;
+  --site-title-surface:#e5f1ff;
+  --site-card:linear-gradient(107deg,#fbfdff,#e1efff 69%,#d4e7fe);
+  --site-hover:#d9eaff;
+  --site-hover-solid:#cee4ff;
+  --site-heading-shadow:#a9ceff;
+  --site-chrome:linear-gradient(180deg,#eef8ff 61%,#eef8ff00);
+  --site-chip:#f6fbff;
+  --site-chip-hover:#d4eaff;
+  --site-nav-active:#cfe4ff;
+  --site-nav-hover:#dfedff;
+  --site-dialog-dim:#12294487;
+  --site-menu-dim:#142c5469;
+  --site-menu-surface:linear-gradient(142deg,#fcffff 0%,#daefff 44%,#abcfff 100%);
+  --site-menu-fg:#0e316f;
+  --site-menu-note:#315688;
+  --site-menu-icon:#214fb0;
+  --site-menu-kicker:#164cc2;
+  --site-menu-active:#c0d9ff;
+  --site-menu-mark:#1c54d4;
+  --site-menu-hit:#194cc4;
+  --site-menu-hit-fg:#fff;
+  --site-menu-hit-note:#edf6ff;
+  --site-menu-close:#d5e8ff;
+  --site-menu-close-hit:#b8d6ff;
+  --site-search-surface:linear-gradient(155deg,#fafdff,#e3f0ff 65%,#d2e6ff);
+  --site-search-input:#fff;
+  --site-search-shadow:#16489348;
+  --site-toggle-bg:#eff8ff;
+  --site-toggle-fg:#1953c7;
+  --site-toggle-line:#508adf;
+  --site-toggle-shadow:#1648934f;
+  --site-code-bg:#deecff;
+  --site-notice:#1446b4;
+}
+body { color:var(--site-fg); background:var(--site-page); }
+body :focus-visible { outline-color:var(--site-focus); }
+body ::selection { color:#071127; background:#70e6ff; }
+
+/* 晴潮：主印签采用纸白/钴蓝的斜切边，浅蓝潮汐只在画面中。 */
+:root[data-theme=light] .midnight-backdrop {
+  background:
+    radial-gradient(ellipse at 95% -11%,#fdfefe 0%,#e3f6ff 37%,transparent 68%),
+    linear-gradient(143deg,#f7fcff 3%,#eef6ff 45%,#d7eaff 100%);
+}
+:root[data-theme=light] .midnight-moon {
+  top:-29%; right:-10%; opacity:.93;
+  background:radial-gradient(circle at 38% 66%,#fff 0%,#f6feff 46%,#c5e4ff 100%);
+  border:1px solid #a6ccf4; box-shadow:inset 0 0 70px #e1f4ff, -12px 19px 72px #87b9f860;
+}
+:root[data-theme=light] .midnight-current { stroke:#6797d76e; }
+:root[data-theme=light] .tide { background:#a9d9ff; }
+:root[data-theme=light] .tide .tide-water {
+  background:radial-gradient(ellipse at 72% -9%,#fff 4%,#d0f9ff 19%,transparent 48%),
+    linear-gradient(164deg,#ccf8ff -7%,#7dccfb 25%,#4a98f4 55%,#155fda 77%,#123a9b);
+}
+:root[data-theme=light] .tide::before {
+  content:''; position:absolute; inset:0; z-index:0; pointer-events:none;
+  background:
+    linear-gradient(127deg,#fff8 0%,transparent 28%),
+    linear-gradient(102deg,#f6feff 1%,#def2ffef 27%,#c7e9ffad 39%,#a6d9ff24 55%,transparent 68%);
+}
+:root[data-theme=light] .tide[data-hero-scene=train]::before {
+  background:
+    linear-gradient(123deg,#fff9,transparent 25%),
+    linear-gradient(104deg,#f3fbff 0%,#d9edffed 26%,#cde6ffa8 38%,#a6d8ff23 53%,transparent 68%);
+}
+:root[data-theme=light] .hero-scene-art[data-treatment=drift] img {
+  mask-image:linear-gradient(90deg,transparent 2%,#0008 17%,black 30%),
+             linear-gradient(0deg,transparent 0%,black 17%,black 86%,transparent 100%);
+}
+:root[data-theme=light] .tide > :is(.tide-type,.tide-feature,.tide-scroll) { z-index:1; }
+:root[data-theme=light] .tide .tide-type h1 { color:#102e73; text-shadow:.028em .037em #f0faff; }
+:root[data-theme=light] .tide .tide-type h1 > span:last-child { color:#154bd1; text-shadow:.035em .042em #f5fdff; }
+:root[data-theme=light] .tide-options a:not([data-selected=true]) { color:#092b70; text-shadow:1px 1px #edfbff; }
+:root[data-theme=light] .tide-options a small { color:#092e6e; text-shadow:none; }
+:root[data-theme=light] .tide-options a[data-selected=true] { color:#091f4e; }
+:root[data-theme=light] .tide .tide-feature { background:#f5faff; color:#122c66; box-shadow:4px 4px 0 #2b66d9; }
+:root[data-theme=light] .tide-feature time { color:#395684; }
+:root[data-theme=light] .tide-scroll { color:#0c2e72; text-shadow:0 1px 3px #ecfbff; }
+:root[data-theme=light] body .tide-bar[data-hero=true] .tide-date { color:#0b2f78; text-shadow:1px 1px #f3fbff,-1px -1px #f3fbff; }
+@media (max-width:740px),(max-aspect-ratio:4/5) {
+  :root[data-theme=light] .tide::before {
+    background:linear-gradient(16deg,#f1f9ff 1%,#d5edfff5 37%,#d3efffbf 58%,#d6f0ff24 78%,#f2fcff39);
+  }
+  :root[data-theme=light] .tide[data-hero-scene=train]::before {
+    background:linear-gradient(14deg,#eaf6ff 0%,#d4eafff0 32%,#c9e3ffc7 54%,#d1eaff1f 75%,transparent);
+  }
+  :root[data-theme=light] .hero-scene-art[data-treatment=shard] .hero-scene-shard {
+    mask-image:linear-gradient(180deg,transparent,black 13%,black 87%,transparent);
+  }
+  :root[data-theme=light] .tide .tide-water::after {
+    background:linear-gradient(13deg,#78a9f89c,transparent 64%);
+  }
+}
+
+/* 阅读色统一由语义角色驱动。代码块保留高对比的编辑器纸盒。 */
+.site-footer { padding-bottom:calc(72px + env(safe-area-inset-bottom)); }
+.site-footer-line,.reader-pagination,.reader-comments { border-color:var(--site-line); }
+.site-footer-label { color:var(--site-subtle); }
+.reader-share { color:var(--site-soft); }
+.reader-share:hover,.reader-share:focus-visible { color:var(--site-fg); }
+.reader-notice,.reader-index-name { color:var(--site-notice); }
+.reader-end { color:var(--site-subtle); }
+.reader-pagination a { color:var(--site-soft); }
+.reader-pagination a:hover,.reader-pagination a:focus-visible { color:var(--site-link); }
+.markdown-content { color:var(--site-prose); }
+.markdown-content :is(h2,h3,h4,h5,th) { color:var(--site-fg); }
+.markdown-content :is(h1,.markdown-link) { color:var(--site-link); }
+.markdown-content h6 { color:var(--site-soft); }
+.markdown-content :is(hr,h1,table,th,td) { border-color:var(--site-line); }
+.markdown-content thead,.markdown-content blockquote { background:var(--site-hover); }
+.markdown-content blockquote { color:var(--site-soft); border-color:var(--site-link); }
+.markdown-content strong,.markdown-content .markdown-link { text-decoration-color:var(--site-link); }
+.markdown-content .markdown-link:hover { color:var(--site-link-hover); text-decoration-color:currentColor; }
+.markdown-content .markdown-inline-code { color:var(--site-link); background:var(--site-code-bg); }
+.markdown-content .markdown-code-frame { color:#f5f8ff; background:#0d1b2a; border-color:#7f99bc63; border-left-color:#0fb1f5; }
+.markdown-content ol > li::marker { color:var(--site-link); }
+.markdown-content input[type=checkbox] { accent-color:var(--site-link); }
+.reader-index-trigger,.reader-index-panel { color:var(--site-fg); border-color:var(--site-line); background:var(--site-surface); }
+.reader-index-trigger:hover { background:var(--site-hover-solid); }
+.reader-index-entry { color:var(--site-soft); }
+.reader-index-entry:hover { color:var(--site-fg); border-color:var(--site-line); }
+.reader-index-entry[data-current=true] { color:var(--site-fg); border-color:var(--site-link); background:var(--site-hover); font-weight:700; }
+.static-message-title { color:var(--site-fg); text-shadow:3px 4px var(--site-heading-shadow); }
+.static-message-label { color:var(--site-link); }
+
+/* 固定的太阳/月亮只换主题；原有首屏不受它的状态更新影响。 */
+.theme-toggle {
+  --theme-edge:max(16px,env(safe-area-inset-right));
+  --theme-floor:max(17px,env(safe-area-inset-bottom));
+  position:fixed; z-index:58; right:var(--theme-edge); bottom:var(--theme-floor);
+  display:grid; place-items:center; width:53px; height:50px; isolation:isolate;
+  color:var(--site-toggle-fg); filter:drop-shadow(0 5px 8px var(--site-toggle-shadow));
+  -webkit-tap-highlight-color:transparent;
+}
+.theme-toggle::before,.theme-toggle::after {
+  content:''; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  clip-path:polygon(12% 0,100% 0,88% 100%,0 100%);
+}
+.theme-toggle::before { background:var(--site-toggle-line); transform:translate(2px,2px); }
+.theme-toggle::after { inset:1px; background:var(--site-toggle-bg); }
+.theme-toggle-icons { position:relative; display:grid; place-items:center; width:25px; height:25px; }
+.theme-toggle-icons svg {
+  position:absolute; inset:0; margin:auto;
+  transition:transform .36s cubic-bezier(.22,.85,.28,1),opacity .19s linear;
+}
+.theme-toggle-sun { opacity:1; transform:rotate(0) scale(1); }
+.theme-toggle-moon { opacity:0; transform:rotate(34deg) scale(.44); }
+:root[data-theme=light] .theme-toggle-sun { opacity:0; transform:rotate(-70deg) scale(.45); }
+:root[data-theme=light] .theme-toggle-moon { opacity:1; transform:rotate(0) scale(1); }
+.theme-toggle:active .theme-toggle-icons { scale:.92; }
+@media (hover:hover) {
+  .theme-toggle:hover::before { background:var(--site-focus); transform:translate(3px,3px); }
+}
+body:has(dialog[open]) .theme-toggle { visibility:hidden; }
+@media (max-width:740px) {
+  .theme-toggle { --theme-edge:max(12px,env(safe-area-inset-right)); --theme-floor:max(13px,env(safe-area-inset-bottom)); width:46px; height:46px; }
+  .tide .tide-feature { max-width:calc(100% - 6.5% - max(70px,calc(56px + env(safe-area-inset-right)))); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .theme-toggle * { transition:none !important; animation:none !important; }
+}

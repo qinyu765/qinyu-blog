@@ -1,9 +1,9 @@
 export const HERO_SCENES = [
-  { id: 'drift', title: '水下漂浮', src: '/images/hero-scenes/drift.webp', mobileSrc: '/images/hero-scenes/drift-mobile.webp' },
-  { id: 'shard', title: '镜片折光', src: '/images/hero-scenes/shard.webp' },
-  { id: 'dive', title: '倒影入水', src: '/images/hero-scenes/dive.webp', mobileSrc: '/images/hero-scenes/dive-mobile.webp' },
-  { id: 'hall', title: '沉没大厅', src: '/images/hero-scenes/hall.webp', mobileSrc: '/images/hero-scenes/hall-mobile.webp' },
-  { id: 'train', title: '海边列车', src: '/images/hero-scenes/train.webp', mobileSrc: '/images/hero-scenes/train-compact.webp' },
+  { id: 'drift', src: '/images/hero-scenes/drift.webp', mobileSrc: '/images/hero-scenes/drift-mobile.webp' },
+  { id: 'shard', src: '/images/hero-scenes/shard.webp' },
+  { id: 'dive', src: '/images/hero-scenes/dive.webp', mobileSrc: '/images/hero-scenes/dive-mobile.webp' },
+  { id: 'hall', src: '/images/hero-scenes/hall.webp', mobileSrc: '/images/hero-scenes/hall-mobile.webp' },
+  { id: 'train', src: '/images/hero-scenes/train.webp', mobileSrc: '/images/hero-scenes/train-compact.webp' },
 ] as const;
 
 export type HeroScene = typeof HERO_SCENES[number];

@@ -65,12 +65,8 @@ const TocList: React.FC<Omit<TableOfContentsProps, 'collapsible'> & { isSlotMach
                 onClick={() => onItemClick(item.id)}
                 className={`text-left w-full transition-all duration-200 group ${item.level > 2 ? 'pl-5' : ''}`}
               >
-                <div className={`
-                  relative py-2 px-3 border-l-2 transition-all duration-200 flex items-center
-                  ${activeId === item.id
-                    ? 'border-p3cyan text-white font-bold bg-p3cyan/5'
-                    : 'border-transparent text-white/60 hover:text-white/90 hover:border-white/20'}
-                `}>
+                <div className="reader-index-entry relative py-2 px-3 border-l-2 border-transparent transition-all duration-200 flex items-center"
+                  data-current={activeId === item.id}>
                   <span className={`block ${item.level > 2 ? 'text-xs' : 'text-sm'} leading-snug`}>
                     {item.text}
                   </span>
@@ -95,18 +91,18 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({ headings, acti
         <button
           onClick={() => setIsOpen(!isOpen)}
           aria-expanded={isOpen}
-          className="w-full flex items-center justify-between bg-black/50 border border-white/20 p-4 hover:bg-black/80 transition-colors"
+          className="reader-index-trigger w-full flex items-center justify-between border p-4 transition-colors"
         >
           <div className="flex items-center space-x-3">
             <div className="bg-p3cyan text-black p-1 transform -skew-x-12">
               <List size={16} className="transform skew-x-12" />
             </div>
-            <span className="font-display font-bold uppercase tracking-wider text-p3cyan">Index</span>
+            <span className="reader-index-name font-display font-bold uppercase tracking-wider">Index</span>
           </div>
           {isOpen ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
         </button>
         {isOpen && (
-          <div className="border-x border-b border-white/20 bg-black/80 p-4 animate-in slide-in-from-top-2">
+          <div className="reader-index-panel border-x border-b p-4 animate-in slide-in-from-top-2">
             <TocList
               headings={headings}
               activeId={activeId}

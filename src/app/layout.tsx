@@ -3,7 +3,10 @@ import './globals.css';
 import './reload.css';
 import './hero-scenes.css';
 import './search.css';
+import './site-theme.css';
 import { HomeEntryProvider } from '@/components/providers/HomeEntryProvider';
+import { SiteThemeToggle } from '@/components/SiteThemeToggle';
+import { SITE_THEME_BOOTSTRAP } from '@/lib/site-theme';
 import { BackgroundEffect } from '@/components/ui/BackgroundEffect';
 import { websiteJsonLd, personJsonLd } from '@/lib/structured-data';
 import { RSS_PATH, SITE_DESCRIPTION, SITE_NAME, SITE_URL, absoluteUrl } from '@/lib/site';
@@ -47,8 +50,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="zh-CN">
+    <html lang="zh-CN" data-theme="dark" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: SITE_THEME_BOOTSTRAP }} />
         <link rel="preload" href="/fonts/anton.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <script
           type="application/ld+json"
@@ -59,11 +63,12 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd()) }}
         />
       </head>
-      <body className="font-body text-white selection:bg-p3cyan selection:text-black">
+      <body className="font-body">
         <HomeEntryProvider>
           <BackgroundEffect />
           {children}
         </HomeEntryProvider>
+        <SiteThemeToggle />
       </body>
     </html>
   );

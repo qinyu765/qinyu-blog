@@ -92,7 +92,7 @@
    sit on the decoration only, keeping text, focus and hit targets stationary. */
 .article-archive .article-row {
   --row-cut:0deg;
-  --row-shadow:#052f85;
+  --row-shadow:#2f58a1;
   --row-active-no:#9ce8ff;
 }
 [data-theme="light"] .article-archive .article-row {
@@ -101,16 +101,21 @@
 }
 .article-archive .article-row::before {
   transform:skewX(var(--row-cut)) scaleX(0);
-  box-shadow:0 5px 0 var(--row-shadow);
+  box-shadow:4px 7px 0 var(--row-shadow);
 }
+.article-archive .article-row:is(:active,:focus-visible) { z-index:1; }
 .article-archive .article-row:is(:active,:focus-visible)::before {
   transform:skewX(var(--row-cut)) scaleX(1);
 }
 .article-archive .article-row:is(:active,:focus-visible) > b { color:var(--row-active-no); }
+@media (max-width:899px) {
+  .article-archive .article-row::before { box-shadow:0 6px 0 var(--row-shadow); }
+}
 @media (min-width:900px) {
   .article-archive .article-row { --row-cut:-9deg; }
 }
 @media (hover:hover) {
+  .article-archive .article-row:hover { z-index:1; }
   .article-archive .article-row:hover::before { transform:skewX(var(--row-cut)) scaleX(1); }
   .article-archive .article-row:hover > b { color:var(--row-active-no); }
 }

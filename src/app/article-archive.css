@@ -119,3 +119,36 @@
   .article-archive .article-row:hover::before { transform:skewX(var(--row-cut)) scaleX(1); }
   .article-archive .article-row:hover > b { color:var(--row-active-no); }
 }
+
+/* Recent logs keep the paper selection of the original home menu. */
+#recent {
+  --recent-row-paper:#fff;
+  --recent-row-ink:#101e40;
+  --recent-row-accent:#1356b4;
+  --recent-row-shadow:#1269cc;
+}
+[data-theme="light"] #recent {
+  --recent-row-paper:#d8ecff;
+  --recent-row-ink:#10264a;
+  --recent-row-accent:#1455a9;
+  --recent-row-shadow:#225bb6;
+}
+#recent .article-row { --recent-row-cut:0deg; }
+#recent .article-row::before {
+  background:var(--recent-row-paper);
+  box-shadow:0 5px 0 var(--recent-row-shadow);
+  transform:skewX(var(--recent-row-cut)) scaleX(0);
+}
+@media (min-width:900px) {
+  #recent .article-row { --recent-row-cut:-9deg; }
+  #recent .article-row::before { box-shadow:6px 6px 0 var(--recent-row-shadow); }
+}
+#recent .article-row:is(:active,:focus-visible) { color:var(--recent-row-ink); z-index:1; }
+#recent .article-row:is(:active,:focus-visible) :is(time,p,b) { color:var(--recent-row-accent); }
+#recent .article-row:is(:active,:focus-visible)::before { transform:skewX(var(--recent-row-cut)) scaleX(1); }
+#recent .article-row:focus-visible { outline-color:var(--recent-row-accent); }
+@media (hover:hover) {
+  #recent .article-row:hover { color:var(--recent-row-ink); z-index:1; }
+  #recent .article-row:hover :is(time,p,b) { color:var(--recent-row-accent); }
+  #recent .article-row:hover::before { transform:skewX(var(--recent-row-cut)) scaleX(1); }
+}

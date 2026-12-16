@@ -12,10 +12,10 @@
   background:var(--archive-year-line); transform:skewX(-10deg); transform-origin:left;
 }
 .archive-year::before {
-  bottom:9px; width:100%; height:2px;
+  bottom:calc(18px + .10em); width:100%; height:2px;
   background:linear-gradient(90deg,var(--archive-year-line),var(--site-line) 37%,transparent 91%);
 }
-.archive-year::after { bottom:2px; width:min(32%,290px); height:4px; }
+.archive-year::after { bottom:12px; width:min(32%,290px); height:4px; }
 .article-rows { list-style:none; padding:0; margin:0; }
 .article-rows .article-row {
   display:grid; grid-template-columns:clamp(90px,9vw,138px) minmax(0,1fr) minmax(42px,auto);
@@ -71,8 +71,8 @@
 @media (max-width:740px) {
   .archive-year-group { margin-top:25px; }
   .archive-year { margin-bottom:9px; padding-bottom:13px; font-size:clamp(36px,10vw,50px); }
-  .archive-year::before { bottom:7px; }
-  .archive-year::after { bottom:2px; height:3px; }
+  .archive-year::before { bottom:calc(13px + .10em); }
+  .archive-year::after { bottom:8px; height:3px; }
   .article-rows .article-row {
     grid-template-columns:minmax(0,1fr) auto; column-gap:11px; row-gap:5px; min-height:79px;
     padding:12px 3px;
@@ -86,4 +86,36 @@
 }
 @media (prefers-reduced-motion:reduce) {
   .article-row::before,.article-row :is(time,p,b),.reader-back,.reader-back-key { transition:none !important; }
+}
+
+/* The archive sweep retains its solid blue; the clipped edge and hard shadow
+   sit on the decoration only, keeping text, focus and hit targets stationary. */
+.article-archive .article-row {
+  --row-cut:0deg;
+  --row-shadow:#2f58a1;
+  --row-active-no:#9ce8ff;
+}
+[data-theme="light"] .article-archive .article-row {
+  --row-shadow:#103f9b;
+  --row-active-no:#b4eeff;
+}
+.article-archive .article-row::before {
+  transform:skewX(var(--row-cut)) scaleX(0);
+  box-shadow:4px 7px 0 var(--row-shadow);
+}
+.article-archive .article-row:is(:active,:focus-visible) { z-index:1; }
+.article-archive .article-row:is(:active,:focus-visible)::before {
+  transform:skewX(var(--row-cut)) scaleX(1);
+}
+.article-archive .article-row:is(:active,:focus-visible) > b { color:var(--row-active-no); }
+@media (max-width:899px) {
+  .article-archive .article-row::before { box-shadow:0 6px 0 var(--row-shadow); }
+}
+@media (min-width:900px) {
+  .article-archive .article-row { --row-cut:-9deg; }
+}
+@media (hover:hover) {
+  .article-archive .article-row:hover { z-index:1; }
+  .article-archive .article-row:hover::before { transform:skewX(var(--row-cut)) scaleX(1); }
+  .article-archive .article-row:hover > b { color:var(--row-active-no); }
 }
